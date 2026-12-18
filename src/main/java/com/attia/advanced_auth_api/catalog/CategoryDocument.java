@@ -11,7 +11,7 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.mongodb.core.mapping.Document;
 
-/** BACKEND-API.md 4.5 {@code categories}. Endpoints arrive in phase 2; phase 1 only seeds them. */
+/** BACKEND-API.md 4.5 {@code categories}. Managed by the N-* endpoints. */
 @Document(collection = "categories")
 @Getter
 @Setter
@@ -26,6 +26,7 @@ public class CategoryDocument {
 	private String slug;
 	private String description;
 	private ArtDescriptor art;
+	private String imageAssetId;
 	private int position;
 	@Builder.Default
 	private boolean visible = true;

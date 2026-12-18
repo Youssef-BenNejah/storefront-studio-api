@@ -15,6 +15,14 @@ spring:
   threads:
     virtual:
       enabled: true
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
+media:
+  dir: ${MEDIA_DIR:./data/media}
+  base-url: ${MEDIA_BASE_URL:http://localhost:${APP_PORT:8090}}
 
 app:
   env: ${APP_ENV}

@@ -101,6 +101,8 @@ public class SecurityConfig {
 						.requestMatchers(HttpMethod.POST, "/api/v1/auth/verify-email").permitAll()
 						.requestMatchers(HttpMethod.GET, "/api/v1/version", "/api/v1/ping").permitAll()
 						.requestMatchers(HttpMethod.GET, "/api/v1/reference/**").permitAll()
+						// uploaded images: public, unguessable ids, served immutable
+						.requestMatchers(HttpMethod.GET, "/media/**").permitAll()
 						// the controller behind this route only exists under the dev profile
 						.requestMatchers(HttpMethod.GET, "/api/v1/dev/mail/**").permitAll()
 						.requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/api-docs/**").permitAll()

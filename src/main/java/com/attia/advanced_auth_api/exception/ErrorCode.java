@@ -21,6 +21,12 @@ public final class ErrorCode {
 	public static final String INTERNAL_ERROR = "INTERNAL_ERROR";
 	public static final String STORE_SUSPENDED = "STORE_SUSPENDED";
 	public static final String SLUG_TAKEN = "SLUG_TAKEN";
+	public static final String SKU_TAKEN = "SKU_TAKEN";
+	public static final String CODE_TAKEN = "CODE_TAKEN";
+	public static final String CATEGORY_NOT_EMPTY = "CATEGORY_NOT_EMPTY";
+	public static final String ASSET_IN_USE = "ASSET_IN_USE";
+	public static final String UNSUPPORTED_MEDIA = "UNSUPPORTED_MEDIA";
+	public static final String PAYLOAD_TOO_LARGE = "PAYLOAD_TOO_LARGE";
 	public static final String DOMAIN_TAKEN = "DOMAIN_TAKEN";
 	public static final String DOMAIN_INVALID = "DOMAIN_INVALID";
 	public static final String DOMAIN_BLOCKED = "DOMAIN_BLOCKED";
@@ -42,6 +48,8 @@ public final class ErrorCode {
 			case 405 -> METHOD_NOT_ALLOWED;
 			case 409 -> CONFLICT;
 			case 410 -> GONE;
+			case 413 -> PAYLOAD_TOO_LARGE;
+			case 415 -> UNSUPPORTED_MEDIA;
 			case 422 -> UNPROCESSABLE;
 			case 423 -> ACCOUNT_LOCKED;
 			case 429 -> RATE_LIMITED;

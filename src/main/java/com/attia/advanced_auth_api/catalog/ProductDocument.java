@@ -15,7 +15,7 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.mongodb.core.mapping.Document;
 
-/** BACKEND-API.md 4.5 {@code products}. Endpoints arrive in phase 2; phase 1 only seeds them. */
+/** BACKEND-API.md 4.5 {@code products}. Managed by the M-* endpoints. */
 @Document(collection = "products")
 @Getter
 @Setter

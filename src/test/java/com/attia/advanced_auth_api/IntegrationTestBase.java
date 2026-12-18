@@ -39,6 +39,8 @@ public abstract class IntegrationTestBase {
 	private static final String PRIVATE_KEY;
 	private static final String PUBLIC_KEY;
 	private static final AtomicInteger IPS = new AtomicInteger(10);
+	private static final String MEDIA_DIR = System.getProperty("java.io.tmpdir") + "/storefront-media-it-"
+			+ UUID.randomUUID();
 
 	static {
 		MONGO.start();
@@ -65,6 +67,7 @@ public abstract class IntegrationTestBase {
 		registry.add("jwt.public-key", () -> PUBLIC_KEY);
 		registry.add("security.bcrypt-strength", () -> "4");
 		registry.add("security.allowed-origins", () -> "http://localhost:8081");
+		registry.add("media.dir", () -> MEDIA_DIR);
 		registry.add("app.env", () -> "dev");
 		registry.add("app.port", () -> "0");
 		registry.add("server.port", () -> "0");

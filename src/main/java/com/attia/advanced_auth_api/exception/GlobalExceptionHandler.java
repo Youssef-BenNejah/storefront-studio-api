@@ -13,12 +13,15 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.FieldError;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
@@ -66,6 +69,27 @@ public class GlobalExceptionHandler {
 			MethodArgumentTypeMismatchException.class })
 	public ResponseEntity<ProblemDetail> handleBadRequest(Exception ex, HttpServletRequest request) {
 		return respond(HttpStatus.BAD_REQUEST, ErrorCode.BAD_REQUEST, "Malformed request", request, null, null);
+	}
+
+	@ExceptionHandler(MaxUploadSizeExceededException.class)
+	public ResponseEntity<ProblemDetail> handleTooLarge(MaxUploadSizeExceededException ex,
+			HttpServletRequest request) {
+		return respond(HttpStatus.PAYLOAD_TOO_LARGE, ErrorCode.PAYLOAD_TOO_LARGE, "The file is larger than 5 MB",
+				request, null, null);
+	}
+
+	@ExceptionHandler(MissingServletRequestPartException.class)
+	public ResponseEntity<ProblemDetail> handleMissingPart(MissingServletRequestPartException ex,
+			HttpServletRequest request) {
+		return respond(HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION_FAILED, "The " + ex.getRequestPartName()
+				+ " part is required", request, List.of(new FieldIssue(ex.getRequestPartName(), "is required")), null);
+	}
+
+	@ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+	public ResponseEntity<ProblemDetail> handleMediaType(HttpMediaTypeNotSupportedException ex,
+			HttpServletRequest request) {
+		return respond(HttpStatus.UNSUPPORTED_MEDIA_TYPE, ErrorCode.UNSUPPORTED_MEDIA, "Unsupported content type",
+				request, null, null);
 	}
 
 	@ExceptionHandler(HttpRequestMethodNotSupportedException.class)

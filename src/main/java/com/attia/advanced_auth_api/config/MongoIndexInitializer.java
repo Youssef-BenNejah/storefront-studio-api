@@ -3,12 +3,15 @@ package com.attia.advanced_auth_api.config;
 import com.attia.advanced_auth_api.catalog.CategoryDocument;
 import com.attia.advanced_auth_api.catalog.DiscountDocument;
 import com.attia.advanced_auth_api.catalog.ProductDocument;
+import com.attia.advanced_auth_api.catalog.StockMovementDocument;
+import com.attia.advanced_auth_api.customer.CustomerDocument;
 import com.attia.advanced_auth_api.document.AuditLogDocument;
 import com.attia.advanced_auth_api.document.EmailVerificationDocument;
 import com.attia.advanced_auth_api.document.PasswordResetDocument;
 import com.attia.advanced_auth_api.document.RefreshTokenDocument;
 import com.attia.advanced_auth_api.document.UserDocument;
 import com.attia.advanced_auth_api.draft.WizardDraftDocument;
+import com.attia.advanced_auth_api.media.MediaAssetDocument;
 import com.attia.advanced_auth_api.store.IdempotencyRecord;
 import com.attia.advanced_auth_api.store.StoreDesignDocument;
 import com.attia.advanced_auth_api.store.StoreDocument;
@@ -105,6 +108,21 @@ public class MongoIndexInitializer {
 		IndexOperations discounts = mongoTemplate.indexOps(DiscountDocument.class);
 		discounts.createIndex(new Index().on("storeId", Sort.Direction.ASC).on("code", Sort.Direction.ASC).unique()
 				.named("discounts_store_code_unique"));
+
+		IndexOperations customers = mongoTemplate.indexOps(CustomerDocument.class);
+		customers.createIndex(new Index().on("storeId", Sort.Direction.ASC).on("email", Sort.Direction.ASC).unique()
+				.named("customers_store_email_unique"));
+		customers.createIndex(new Index().on("storeId", Sort.Direction.ASC).on("totalSpent", Sort.Direction.DESC)
+				.named("customers_store_total_spent"));
+
+		IndexOperations media = mongoTemplate.indexOps(MediaAssetDocument.class);
+		media.createIndex(new Index().on("storeId", Sort.Direction.ASC).on("kind", Sort.Direction.ASC)
+				.named("media_assets_store_kind"));
+		media.createIndex(new Index().on("sha256", Sort.Direction.ASC).named("media_assets_sha256"));
+
+		IndexOperations movements = mongoTemplate.indexOps(StockMovementDocument.class);
+		movements.createIndex(new Index().on("storeId", Sort.Direction.ASC).on("productId", Sort.Direction.ASC)
+				.on("at", Sort.Direction.DESC).named("stock_movements_store_product_at"));
 
 		IndexOperations drafts = mongoTemplate.indexOps(WizardDraftDocument.class);
 		drafts.createIndex(new Index().on("userId", Sort.Direction.ASC).unique().named("wizard_drafts_user_unique"));
