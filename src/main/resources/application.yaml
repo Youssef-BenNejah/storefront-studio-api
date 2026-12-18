@@ -1,0 +1,65 @@
+spring:
+  application:
+    name: advanced-auth-api
+  profiles:
+    active: ${APP_ENV}
+  data:
+    mongodb:
+      uri: mongodb+srv://${DB_USERNAME}:${DB_PASSWORD}@${DB_CLUSTER_URL}/${DB_NAME}?retryWrites=true&w=majority&appName=advanced-auth-api
+      database: ${DB_NAME}
+      auto-index-creation: false
+    redis:
+      host: ${REDIS_HOST}
+      port: ${REDIS_PORT}
+      password: ${REDIS_PASSWORD}
+  threads:
+    virtual:
+      enabled: true
+
+app:
+  env: ${APP_ENV}
+  port: ${APP_PORT}
+  frontend-base-url: ${FRONTEND_BASE_URL:http://localhost:8081}
+  commit: ${APP_COMMIT:unknown}
+
+server:
+  port: ${APP_PORT}
+  compression:
+    enabled: true
+    mime-types: application/json
+    min-response-size: 1024
+
+jwt:
+  private-key: ${JWT_PRIVATE_KEY}
+  public-key: ${JWT_PUBLIC_KEY}
+  access-token-expiry: ${JWT_ACCESS_TOKEN_EXPIRY_MS}
+  refresh-token-expiry: ${JWT_REFRESH_TOKEN_EXPIRY_MS}
+
+security:
+  bcrypt-strength: ${BCRYPT_STRENGTH}
+  allowed-origins: ${ALLOWED_ORIGINS}
+  max-login-attempts: ${MAX_LOGIN_ATTEMPTS}
+  lock-duration-minutes: ${ACCOUNT_LOCK_DURATION_MINUTES}
+
+actuator:
+  username: ${ACTUATOR_USERNAME}
+  password: ${ACTUATOR_PASSWORD}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
+logging:
+  pattern:
+    level: "%5p [%X{requestId:-}]"
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html

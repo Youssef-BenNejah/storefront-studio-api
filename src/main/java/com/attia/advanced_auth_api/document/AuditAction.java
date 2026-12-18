@@ -1,0 +1,15 @@
+package com.attia.advanced_auth_api.document;
+
+public enum AuditAction {
+	REGISTER,
+	LOGIN,
+	LOGIN_FAILED,
+	LOGOUT,
+	REFRESH,
+	REFRESH_REUSE_DETECTED,
+	PASSWORD_CHANGED,
+	PASSWORD_RESET_REQUESTED,
+	PASSWORD_RESET,
+	EMAIL_VERIFIED,
+	SESSION_REVOKED
+}

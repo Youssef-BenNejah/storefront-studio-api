@@ -1,0 +1,61 @@
+spring:
+  application:
+    name: advanced-auth-api
+#  profiles:
+#    active: test
+  data:
+    mongodb:
+      uri: ${TEST_MONGO_URI:mongodb://localhost:27017/test}
+      database: ${TEST_MONGO_DATABASE:authdb_test}
+      auto-index-creation: false
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+  threads:
+    virtual:
+      enabled: true
+
+app:
+  env: ${APP_ENV:test}
+  port: ${APP_PORT:8080}
+  frontend-base-url: ${FRONTEND_BASE_URL:http://localhost:8081}
+  commit: ${APP_COMMIT:unknown}
+
+server:
+  port: ${APP_PORT:8080}
+
+jwt:
+  private-key: ${JWT_PRIVATE_KEY:}
+  public-key: ${JWT_PUBLIC_KEY:}
+  access-token-expiry: ${JWT_ACCESS_TOKEN_EXPIRY_MS:900000}
+  refresh-token-expiry: ${JWT_REFRESH_TOKEN_EXPIRY_MS:604800000}
+
+security:
+  bcrypt-strength: ${BCRYPT_STRENGTH:12}
+  allowed-origins: ${ALLOWED_ORIGINS:http://localhost:3000}
+  max-login-attempts: ${MAX_LOGIN_ATTEMPTS:5}
+  lock-duration-minutes: ${ACCOUNT_LOCK_DURATION_MINUTES:30}
+
+actuator:
+  username: ${ACTUATOR_USERNAME:admin}
+  password: ${ACTUATOR_PASSWORD:password}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
+logging:
+  pattern:
+    level: "%5p [%X{requestId:-}]"
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
