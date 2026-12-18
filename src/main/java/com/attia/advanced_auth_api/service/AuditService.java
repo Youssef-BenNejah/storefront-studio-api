@@ -24,4 +24,18 @@ public class AuditService {
 				.build();
 		repository.save(doc);
 	}
+
+	/** Store-scoped audit entry (BACKEND-API.md 12.3): {@code storeId} and the changed resource id are recorded. */
+	@Async("auditTaskExecutor")
+	public void logStore(String userId, String storeId, String targetId, AuditAction action, String ipAddress,
+			String userAgent) {
+		repository.save(AuditLogDocument.builder()
+				.userId(userId)
+				.storeId(storeId)
+				.targetId(targetId)
+				.action(action)
+				.ipAddress(ipAddress)
+				.userAgent(userAgent)
+				.build());
+	}
 }

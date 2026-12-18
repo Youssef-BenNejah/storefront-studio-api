@@ -1,0 +1,632 @@
+[
+ {
+  "id": "fashion",
+  "label": {
+   "en": "Fashion & apparel",
+   "fr": "Mode & vêtements",
+   "ar": "الأزياء والملابس"
+  },
+  "icon": "shirt",
+  "defaultCategories": [
+   {
+    "en": "Dresses",
+    "fr": "Robes",
+    "ar": "فساتين"
+   },
+   {
+    "en": "Knitwear",
+    "fr": "Maille",
+    "ar": "ملابس محاكة"
+   },
+   {
+    "en": "Tailoring",
+    "fr": "Pantalon",
+    "ar": "قمصان"
+   },
+   {
+    "en": "Outerwear",
+    "fr": "Manteaux",
+    "ar": "معاطف"
+   },
+   {
+    "en": "Accessories",
+    "fr": "Accessoires",
+    "ar": "إكسسوارات"
+   },
+   {
+    "en": "Essentials",
+    "fr": "Essentiels",
+    "ar": "أساسيات"
+   }
+  ],
+  "sampleHero": {
+   "title": {
+    "en": "Wear your own point of view.",
+    "fr": "Affirmez votre style.",
+    "ar": "ارتدِ ما يعبّر عنك."
+   },
+   "subtitle": {
+    "en": "Considered silhouettes, tactile fabrics, and small runs made to live beyond the season.",
+    "fr": "Des silhouettes étudiées, des matières tactiles et de petites séries qui traversent les saisons.",
+    "ar": "قصّات مدروسة وأقمشة مميزة وإصدارات محدودة تتجاوز المواسم."
+   },
+   "cta": {
+    "en": "Explore the collection",
+    "fr": "Découvrir la collection",
+    "ar": "اكتشف المجموعة"
+   },
+   "announcement": {
+    "en": "Complimentary shipping on orders over 200",
+    "fr": "Livraison offerte dès 200 d’achat",
+    "ar": "شحن مجاني للطلبات فوق 200"
+   }
+  }
+ },
+ {
+  "id": "perfume-beauty",
+  "label": {
+   "en": "Perfume & beauty",
+   "fr": "Parfum & beauté",
+   "ar": "العطور والجمال"
+  },
+  "icon": "sparkles",
+  "defaultCategories": [
+   {
+    "en": "Eau de parfum",
+    "fr": "Eaux de parfum",
+    "ar": "ماء عطر"
+   },
+   {
+    "en": "Home scent",
+    "fr": "Parfums d’intérieur",
+    "ar": "عطور المنزل"
+   },
+   {
+    "en": "Body care",
+    "fr": "Soins du corps",
+    "ar": "العناية بالجسم"
+   },
+   {
+    "en": "Skincare",
+    "fr": "Soins visage",
+    "ar": "العناية بالبشرة"
+   },
+   {
+    "en": "Discovery sets",
+    "fr": "Coffrets découverte",
+    "ar": "مجموعات تجريبية"
+   },
+   {
+    "en": "Gifts",
+    "fr": "Cadeaux",
+    "ar": "هدايا"
+   }
+  ],
+  "sampleHero": {
+   "title": {
+    "en": "A scent only you could wear.",
+    "fr": "Un parfum qui ne ressemble qu’à vous.",
+    "ar": "عطر يشبهك وحدك."
+   },
+   "subtitle": {
+    "en": "Rare botanicals and resonant woods, composed in small batches with a unmistakable signature.",
+    "fr": "Botaniques rares et bois profonds, composés en petites séries avec une signature inoubliable.",
+    "ar": "نباتات نادرة وأخشاب عميقة، مركبة على دفعات صغيرة بلمسة لا تُنسى."
+   },
+   "cta": {
+    "en": "Find your signature",
+    "fr": "Trouver ma signature",
+    "ar": "اكتشف عطرك"
+   },
+   "announcement": {
+    "en": "Two fragrance samples with every order",
+    "fr": "Deux échantillons offerts avec chaque commande",
+    "ar": "عينتان من العطور مع كل طلب"
+   }
+  }
+ },
+ {
+  "id": "electronics",
+  "label": {
+   "en": "Electronics",
+   "fr": "Électronique",
+   "ar": "الإلكترونيات"
+  },
+  "icon": "cpu",
+  "defaultCategories": [
+   {
+    "en": "Audio",
+    "fr": "Audio",
+    "ar": "الصوتيات"
+   },
+   {
+    "en": "Wearables",
+    "fr": "Objets connectés",
+    "ar": "الأجهزة القابلة للارتداء"
+   },
+   {
+    "en": "Mobile",
+    "fr": "Mobile",
+    "ar": "الهواتف"
+   },
+   {
+    "en": "Workspace",
+    "fr": "Espace de travail",
+    "ar": "مساحة العمل"
+   },
+   {
+    "en": "Smart home",
+    "fr": "Maison connectée",
+    "ar": "المنزل الذكي"
+   },
+   {
+    "en": "Accessories",
+    "fr": "Accessoires",
+    "ar": "إكسسوارات"
+   }
+  ],
+  "sampleHero": {
+   "title": {
+    "en": "Less noise. More possibility.",
+    "fr": "Moins de bruit. Plus de possibilités.",
+    "ar": "ضجيج أقل. إمكانات أكثر."
+   },
+   "subtitle": {
+    "en": "Beautifully capable technology, selected to make your everyday simpler and more focused.",
+    "fr": "Une technologie performante et élégante, choisie pour simplifier votre quotidien.",
+    "ar": "تقنية أنيقة وعملية مختارة لتجعل يومك أبسط وأكثر تركيزاً."
+   },
+   "cta": {
+    "en": "Shop the edit",
+    "fr": "Voir la sélection",
+    "ar": "تسوق المجموعة"
+   },
+   "announcement": {
+    "en": "Free express delivery and 30-day returns",
+    "fr": "Livraison express offerte et retours sous 30 jours",
+    "ar": "توصيل سريع مجاني وإرجاع خلال 30 يوماً"
+   }
+  }
+ },
+ {
+  "id": "food-grocery",
+  "label": {
+   "en": "Food & grocery",
+   "fr": "Épicerie & gourmet",
+   "ar": "الأغذية والبقالة"
+  },
+  "icon": "apple",
+  "defaultCategories": [
+   {
+    "en": "Pantry",
+    "fr": "Placard",
+    "ar": "المؤونة"
+   },
+   {
+    "en": "Oils & honey",
+    "fr": "Huiles & miels",
+    "ar": "الزيوت والعسل"
+   },
+   {
+    "en": "Coffee & tea",
+    "fr": "Café & thé",
+    "ar": "القهوة والشاي"
+   },
+   {
+    "en": "Snacks",
+    "fr": "En-cas",
+    "ar": "الوجبات الخفيفة"
+   },
+   {
+    "en": "Spices",
+    "fr": "Épices",
+    "ar": "التوابل"
+   },
+   {
+    "en": "Gift boxes",
+    "fr": "Coffrets",
+    "ar": "علب الهدايا"
+   }
+  ],
+  "sampleHero": {
+   "title": {
+    "en": "Good food starts with good soil.",
+    "fr": "La bonne cuisine commence par une bonne terre.",
+    "ar": "الطعام الجيد يبدأ من أرض جيدة."
+   },
+   "subtitle": {
+    "en": "Honest pantry staples from growers we know, delivered fresh to your kitchen.",
+    "fr": "Des produits sincères de producteurs que nous connaissons, livrés frais dans votre cuisine.",
+    "ar": "مكونات أصيلة من مزارعين نعرفهم، تصل طازجة إلى مطبخك."
+   },
+   "cta": {
+    "en": "Fill your pantry",
+    "fr": "Remplir mon placard",
+    "ar": "املأ مخزونك"
+   },
+   "announcement": {
+    "en": "Fresh from this season’s harvest · Free delivery over 120",
+    "fr": "De la récolte de saison · Livraison offerte dès 120",
+    "ar": "من حصاد هذا الموسم · توصيل مجاني فوق 120"
+   }
+  }
+ },
+ {
+  "id": "home-decor",
+  "label": {
+   "en": "Home & decor",
+   "fr": "Maison & décoration",
+   "ar": "المنزل والديكور"
+  },
+  "icon": "sofa",
+  "defaultCategories": [
+   {
+    "en": "Vases",
+    "fr": "Vases",
+    "ar": "المزهريات"
+   },
+   {
+    "en": "Lighting",
+    "fr": "Luminaires",
+    "ar": "الإضاءة"
+   },
+   {
+    "en": "Textiles",
+    "fr": "Textiles",
+    "ar": "المنسوجات"
+   },
+   {
+    "en": "Tableware",
+    "fr": "Art de la table",
+    "ar": "أدوات المائدة"
+   },
+   {
+    "en": "Wall art",
+    "fr": "Décoration murale",
+    "ar": "ديكور الجدران"
+   },
+   {
+    "en": "Furniture",
+    "fr": "Mobilier",
+    "ar": "الأثاث"
+   }
+  ],
+  "sampleHero": {
+   "title": {
+    "en": "Make room for a life well lived.",
+    "fr": "Faites place à une vie bien vécue.",
+    "ar": "افسح مجالاً لحياة جميلة."
+   },
+   "subtitle": {
+    "en": "Tactile objects and quiet forms, made by small workshops to bring character to your everyday.",
+    "fr": "Objets tactiles et formes paisibles, fabriqués par de petits ateliers pour habiller votre quotidien.",
+    "ar": "قطع ملموسة وأشكال هادئة من ورش صغيرة تضيف شخصية ليومك."
+   },
+   "cta": {
+    "en": "Explore the collection",
+    "fr": "Découvrir la collection",
+    "ar": "اكتشف المجموعة"
+   },
+   "announcement": {
+    "en": "Handmade in small batches · Easy 14-day returns",
+    "fr": "Fait main en petites séries · Retours faciles sous 14 jours",
+    "ar": "صناعة يدوية بدفعات صغيرة · إرجاع سهل خلال 14 يوماً"
+   }
+  }
+ },
+ {
+  "id": "jewelry",
+  "label": {
+   "en": "Jewelry",
+   "fr": "Bijoux",
+   "ar": "المجوهرات"
+  },
+  "icon": "gem",
+  "defaultCategories": [
+   {
+    "en": "Rings",
+    "fr": "Bagues",
+    "ar": "خواتم"
+   },
+   {
+    "en": "Necklaces",
+    "fr": "Colliers",
+    "ar": "قلائد"
+   },
+   {
+    "en": "Earrings",
+    "fr": "Boucles d’oreilles",
+    "ar": "أقراط"
+   },
+   {
+    "en": "Bracelets",
+    "fr": "Bracelets",
+    "ar": "أساور"
+   },
+   {
+    "en": "Bridal",
+    "fr": "Mariage",
+    "ar": "الزفاف"
+   },
+   {
+    "en": "Gifts",
+    "fr": "Cadeaux",
+    "ar": "هدايا"
+   }
+  ],
+  "sampleHero": {
+   "title": {
+    "en": "Small objects. Lasting meaning.",
+    "fr": "Petits objets. Souvenirs éternels.",
+    "ar": "قطع صغيرة. معانٍ تدوم."
+   },
+   "subtitle": {
+    "en": "Modern heirlooms shaped by hand in recycled metals and quietly luminous stones.",
+    "fr": "Bijoux héritage façonnés à la main en métaux recyclés et pierres délicatement lumineuses.",
+    "ar": "مجوهرات عصرية مصنوعة يدوياً من معادن معاد تدويرها وأحجار مضيئة بهدوء."
+   },
+   "cta": {
+    "en": "Discover the pieces",
+    "fr": "Découvrir les bijoux",
+    "ar": "اكتشف القطع"
+   },
+   "announcement": {
+    "en": "Complimentary gift wrapping and insured delivery",
+    "fr": "Emballage cadeau et livraison assurée offerts",
+    "ar": "تغليف هدايا وتوصيل مؤمن مجاناً"
+   }
+  }
+ },
+ {
+  "id": "sports",
+  "label": {
+   "en": "Sports & outdoors",
+   "fr": "Sport & plein air",
+   "ar": "الرياضة والهواء الطلق"
+  },
+  "icon": "dumbbell",
+  "defaultCategories": [
+   {
+    "en": "Training",
+    "fr": "Entraînement",
+    "ar": "التدريب"
+   },
+   {
+    "en": "Running",
+    "fr": "Course",
+    "ar": "الجري"
+   },
+   {
+    "en": "Yoga",
+    "fr": "Yoga",
+    "ar": "اليوغا"
+   },
+   {
+    "en": "Outdoor",
+    "fr": "Outdoor",
+    "ar": "الهواء الطلق"
+   },
+   {
+    "en": "Recovery",
+    "fr": "Récupération",
+    "ar": "الاستشفاء"
+   },
+   {
+    "en": "Accessories",
+    "fr": "Accessoires",
+    "ar": "إكسسوارات"
+   }
+  ],
+  "sampleHero": {
+   "title": {
+    "en": "Built for your next move.",
+    "fr": "Pensé pour votre prochain mouvement.",
+    "ar": "مصمم لخطوتك القادمة."
+   },
+   "subtitle": {
+    "en": "Dependable equipment for early starts, long miles and the work nobody sees.",
+    "fr": "Équipement fiable pour les départs matinaux, les longues distances et les efforts invisibles.",
+    "ar": "معدات موثوقة للبدايات المبكرة والمسافات الطويلة والجهد الذي لا يراه أحد."
+   },
+   "cta": {
+    "en": "Gear up",
+    "fr": "S’équiper",
+    "ar": "جهز نفسك"
+   },
+   "announcement": {
+    "en": "Free exchanges for 30 days · Built to go further",
+    "fr": "Échanges offerts 30 jours · Conçu pour aller plus loin",
+    "ar": "استبدال مجاني لمدة 30 يوماً · مصمم لتذهب أبعد"
+   }
+  }
+ },
+ {
+  "id": "books-stationery",
+  "label": {
+   "en": "Books & stationery",
+   "fr": "Livres & papeterie",
+   "ar": "الكتب والقرطاسية"
+  },
+  "icon": "book-open",
+  "defaultCategories": [
+   {
+    "en": "Notebooks",
+    "fr": "Carnets",
+    "ar": "دفاتر"
+   },
+   {
+    "en": "Writing",
+    "fr": "Écriture",
+    "ar": "الكتابة"
+   },
+   {
+    "en": "Art supplies",
+    "fr": "Fournitures d’art",
+    "ar": "مستلزمات فنية"
+   },
+   {
+    "en": "Desk objects",
+    "fr": "Objets de bureau",
+    "ar": "أدوات المكتب"
+   },
+   {
+    "en": "Books",
+    "fr": "Livres",
+    "ar": "كتب"
+   },
+   {
+    "en": "Gift sets",
+    "fr": "Coffrets",
+    "ar": "أطقم هدايا"
+   }
+  ],
+  "sampleHero": {
+   "title": {
+    "en": "Ideas deserve a beautiful beginning.",
+    "fr": "Les idées méritent un beau départ.",
+    "ar": "الأفكار تستحق بداية جميلة."
+   },
+   "subtitle": {
+    "en": "Tools for notes, sketches and plans — selected for people who still love putting pen to paper.",
+    "fr": "Des outils pour les notes, croquis et projets — pour celles et ceux qui aiment encore écrire.",
+    "ar": "أدوات للملاحظات والرسوم والخطط، لمن ما زالوا يحبون الكتابة على الورق."
+   },
+   "cta": {
+    "en": "Open your notebook",
+    "fr": "Ouvrir mon carnet",
+    "ar": "افتح دفترك"
+   },
+   "announcement": {
+    "en": "Free bookmark with every book · Plastic-free packaging",
+    "fr": "Un marque-page offert par livre · Emballage sans plastique",
+    "ar": "علامة مرجعية مجانية مع كل كتاب · تغليف بلا بلاستيك"
+   }
+  }
+ },
+ {
+  "id": "kids-toys",
+  "label": {
+   "en": "Kids & toys",
+   "fr": "Enfants & jouets",
+   "ar": "الأطفال والألعاب"
+  },
+  "icon": "blocks",
+  "defaultCategories": [
+   {
+    "en": "Wooden toys",
+    "fr": "Jouets en bois",
+    "ar": "ألعاب خشبية"
+   },
+   {
+    "en": "Soft friends",
+    "fr": "Doudous",
+    "ar": "ألعاب قماشية"
+   },
+   {
+    "en": "Creative play",
+    "fr": "Jeux créatifs",
+    "ar": "ألعاب إبداعية"
+   },
+   {
+    "en": "Learning",
+    "fr": "Apprentissage",
+    "ar": "التعلم"
+   },
+   {
+    "en": "Outdoor",
+    "fr": "Plein air",
+    "ar": "الهواء الطلق"
+   },
+   {
+    "en": "Gifts",
+    "fr": "Cadeaux",
+    "ar": "هدايا"
+   }
+  ],
+  "sampleHero": {
+   "title": {
+    "en": "Big wonder for little people.",
+    "fr": "De grandes merveilles pour les petits.",
+    "ar": "دهشة كبيرة للصغار."
+   },
+   "subtitle": {
+    "en": "Playthings chosen for curiosity, imagination and the kind of fun that lasts beyond the box.",
+    "fr": "Des jouets pour la curiosité, l’imagination et un plaisir qui dure bien après l’ouverture.",
+    "ar": "ألعاب مختارة للفضول والخيال ومرح يدوم طويلاً."
+   },
+   "cta": {
+    "en": "Let’s play",
+    "fr": "À vous de jouer",
+    "ar": "هيّا نلعب"
+   },
+   "announcement": {
+    "en": "Gift wrapping included · Safety tested with care",
+    "fr": "Emballage cadeau inclus · Sécurité testée avec soin",
+    "ar": "تغليف الهدايا مشمول · مختبرة بعناية للسلامة"
+   }
+  }
+ },
+ {
+  "id": "general",
+  "label": {
+   "en": "General store",
+   "fr": "Boutique générale",
+   "ar": "متجر عام"
+  },
+  "icon": "shopping-bag",
+  "defaultCategories": [
+   {
+    "en": "New arrivals",
+    "fr": "Nouveautés",
+    "ar": "وصل حديثاً"
+   },
+   {
+    "en": "Best sellers",
+    "fr": "Meilleures ventes",
+    "ar": "الأكثر مبيعاً"
+   },
+   {
+    "en": "Home",
+    "fr": "Maison",
+    "ar": "المنزل"
+   },
+   {
+    "en": "Lifestyle",
+    "fr": "Style de vie",
+    "ar": "نمط الحياة"
+   },
+   {
+    "en": "Accessories",
+    "fr": "Accessoires",
+    "ar": "إكسسوارات"
+   },
+   {
+    "en": "Gifts",
+    "fr": "Cadeaux",
+    "ar": "هدايا"
+   }
+  ],
+  "sampleHero": {
+   "title": {
+    "en": "Useful things, thoughtfully chosen.",
+    "fr": "Des objets utiles, choisis avec soin.",
+    "ar": "أشياء مفيدة مختارة بعناية."
+   },
+   "subtitle": {
+    "en": "A rotating edit of well-made goods for slower mornings, lighter journeys and considered gifts.",
+    "fr": "Une sélection d’objets bien faits pour les matins doux, les voyages légers et les cadeaux attentionnés.",
+    "ar": "مجموعة متجددة من المنتجات الجيدة لصباح هادئ وسفر خفيف وهدايا مدروسة."
+   },
+   "cta": {
+    "en": "Discover something good",
+    "fr": "Découvrir la sélection",
+    "ar": "اكتشف شيئاً جميلاً"
+   },
+   "announcement": {
+    "en": "New finds every Friday · Free delivery over 100",
+    "fr": "Nouveautés chaque vendredi · Livraison offerte dès 100",
+    "ar": "اكتشافات جديدة كل جمعة · توصيل مجاني فوق 100"
+   }
+  }
+ }
+]

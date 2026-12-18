@@ -15,6 +15,7 @@ import java.security.spec.X509EncodedKeySpec;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.Date;
+import java.util.UUID;
 import java.nio.charset.StandardCharsets;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -65,6 +66,7 @@ public class JwtTokenProvider {
 	public String generateAccessToken(UserDocument user) {
 		Instant now = Instant.now();
 		return Jwts.builder()
+				.id(UUID.randomUUID().toString())
 				.subject(user.getId())
 				.issuer("advanced-auth-api")
 				.issuedAt(Date.from(now))
@@ -79,6 +81,7 @@ public class JwtTokenProvider {
 	public String generateRefreshToken(UserDocument user) {
 		Instant now = Instant.now();
 		return Jwts.builder()
+				.id(UUID.randomUUID().toString())
 				.subject(user.getId())
 				.issuer("advanced-auth-api")
 				.issuedAt(Date.from(now))

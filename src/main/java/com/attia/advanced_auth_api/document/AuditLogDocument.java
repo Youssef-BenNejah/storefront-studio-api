@@ -20,6 +20,8 @@ public class AuditLogDocument {
 	@Id
 	private String id;
 	private String userId;
+	private String storeId;
+	private String targetId;
 	private AuditAction action;
 	private String ipAddress;
 	private String userAgent;

@@ -21,6 +21,7 @@ app:
   port: ${APP_PORT}
   frontend-base-url: ${FRONTEND_BASE_URL:http://localhost:8081}
   commit: ${APP_COMMIT:unknown}
+  demo-mode: ${DEMO_MODE:false}
 
 server:
   port: ${APP_PORT}

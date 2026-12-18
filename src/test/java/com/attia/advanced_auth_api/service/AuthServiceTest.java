@@ -21,6 +21,7 @@ import com.attia.advanced_auth_api.exception.ApiException;
 import com.attia.advanced_auth_api.exception.ErrorCode;
 import com.attia.advanced_auth_api.repository.RefreshTokenRepository;
 import com.attia.advanced_auth_api.repository.UserRepository;
+import com.attia.advanced_auth_api.store.StoreMembershipLookup;
 import com.attia.advanced_auth_api.util.JwtTokenProvider;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -59,6 +60,8 @@ class AuthServiceTest {
 	private SessionService sessionService;
 	@Mock
 	private EmailVerificationService emailVerificationService;
+	@Mock
+	private StoreMembershipLookup storeMembershipLookup;
 
 	private AuthService authService;
 
@@ -73,7 +76,8 @@ class AuthServiceTest {
 				securityProperties,
 				auditService,
 				sessionService,
-				emailVerificationService);
+				emailVerificationService,
+				storeMembershipLookup);
 	}
 
 	@Test

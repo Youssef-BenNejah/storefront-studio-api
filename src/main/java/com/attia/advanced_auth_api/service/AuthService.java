@@ -12,12 +12,12 @@ import com.attia.advanced_auth_api.exception.ApiException;
 import com.attia.advanced_auth_api.exception.ErrorCode;
 import com.attia.advanced_auth_api.repository.RefreshTokenRepository;
 import com.attia.advanced_auth_api.repository.UserRepository;
+import com.attia.advanced_auth_api.store.StoreMembershipLookup;
 import com.attia.advanced_auth_api.util.JwtTokenProvider;
 import com.attia.advanced_auth_api.util.TokenHasher;
 import io.jsonwebtoken.JwtException;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -40,6 +40,7 @@ public class AuthService {
 	private final AuditService auditService;
 	private final SessionService sessionService;
 	private final EmailVerificationService emailVerificationService;
+	private final StoreMembershipLookup storeMembershipLookup;
 
 	public AuthService(
 			UserRepository userRepository,
@@ -50,7 +51,8 @@ public class AuthService {
 			SecurityProperties securityProperties,
 			AuditService auditService,
 			SessionService sessionService,
-			EmailVerificationService emailVerificationService) {
+			EmailVerificationService emailVerificationService,
+			StoreMembershipLookup storeMembershipLookup) {
 		this.userRepository = userRepository;
 		this.refreshTokenRepository = refreshTokenRepository;
 		this.passwordEncoder = passwordEncoder;
@@ -60,6 +62,7 @@ public class AuthService {
 		this.auditService = auditService;
 		this.sessionService = sessionService;
 		this.emailVerificationService = emailVerificationService;
+		this.storeMembershipLookup = storeMembershipLookup;
 	}
 
 	public UserResponse register(RegisterRequest request, String ipAddress, String userAgent) {
@@ -257,7 +260,7 @@ public class AuthService {
 				.role(user.getRole())
 				.emailVerified(user.isEmailVerified())
 				.createdAt(user.getCreatedAt())
-				.stores(new ArrayList<>())
+				.stores(storeMembershipLookup.membershipsFor(user.getId()))
 				.build();
 	}
 }

@@ -1,0 +1,372 @@
+[
+ {
+  "id": "playfair-inter",
+  "name": "Timeless editorial",
+  "heading": "Playfair Display",
+  "body": "Inter",
+  "display": true,
+  "arabic": false,
+  "scripts": [
+   "Latin"
+  ],
+  "weights": [
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "fontsource": {
+   "heading": "playfair-display",
+   "body": "inter"
+  }
+ },
+ {
+  "id": "poppins-lora",
+  "name": "Warm modern",
+  "heading": "Poppins",
+  "body": "Lora",
+  "arabic": false,
+  "display": false,
+  "scripts": [
+   "Latin"
+  ],
+  "weights": [
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "fontsource": {
+   "heading": "poppins",
+   "body": "lora"
+  }
+ },
+ {
+  "id": "dm-duo",
+  "name": "Quiet luxury",
+  "heading": "DM Serif Display",
+  "body": "DM Sans",
+  "display": true,
+  "arabic": false,
+  "scripts": [
+   "Latin"
+  ],
+  "weights": [
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "fontsource": {
+   "heading": "dm-serif-display",
+   "body": "dm-sans"
+  }
+ },
+ {
+  "id": "space-work",
+  "name": "Digital confidence",
+  "heading": "Space Grotesk",
+  "body": "Work Sans",
+  "arabic": false,
+  "display": false,
+  "scripts": [
+   "Latin"
+  ],
+  "weights": [
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "fontsource": {
+   "heading": "space-grotesk",
+   "body": "work-sans"
+  }
+ },
+ {
+  "id": "cormorant-montserrat",
+  "name": "Parisian atelier",
+  "heading": "Cormorant Garamond",
+  "body": "Montserrat",
+  "display": true,
+  "arabic": false,
+  "scripts": [
+   "Latin"
+  ],
+  "weights": [
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "fontsource": {
+   "heading": "cormorant-garamond",
+   "body": "montserrat"
+  }
+ },
+ {
+  "id": "bebas-roboto",
+  "name": "Street poster",
+  "heading": "Bebas Neue",
+  "body": "Roboto",
+  "display": true,
+  "arabic": false,
+  "scripts": [
+   "Latin"
+  ],
+  "weights": [
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "fontsource": {
+   "heading": "bebas-neue",
+   "body": "roboto"
+  }
+ },
+ {
+  "id": "fraunces-manrope",
+  "name": "Organic character",
+  "heading": "Fraunces",
+  "body": "Manrope",
+  "display": true,
+  "arabic": false,
+  "scripts": [
+   "Latin"
+  ],
+  "weights": [
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "fontsource": {
+   "heading": "fraunces",
+   "body": "manrope"
+  }
+ },
+ {
+  "id": "syne-inter",
+  "name": "Creative direction",
+  "heading": "Syne",
+  "body": "Inter",
+  "display": true,
+  "arabic": false,
+  "scripts": [
+   "Latin"
+  ],
+  "weights": [
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "fontsource": {
+   "heading": "syne",
+   "body": "inter"
+  }
+ },
+ {
+  "id": "archivo-duo",
+  "name": "Bold utility",
+  "heading": "Archivo",
+  "body": "Archivo",
+  "arabic": false,
+  "display": false,
+  "scripts": [
+   "Latin"
+  ],
+  "weights": [
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "fontsource": {
+   "heading": "archivo",
+   "body": "archivo"
+  }
+ },
+ {
+  "id": "inter-duo",
+  "name": "Pure clarity",
+  "heading": "Inter",
+  "body": "Inter",
+  "arabic": false,
+  "display": false,
+  "scripts": [
+   "Latin"
+  ],
+  "weights": [
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "fontsource": {
+   "heading": "inter",
+   "body": "inter"
+  }
+ },
+ {
+  "id": "lora-dm",
+  "name": "Literary calm",
+  "heading": "Lora",
+  "body": "DM Sans",
+  "display": true,
+  "arabic": false,
+  "scripts": [
+   "Latin"
+  ],
+  "weights": [
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "fontsource": {
+   "heading": "lora",
+   "body": "dm-sans"
+  }
+ },
+ {
+  "id": "manrope-fraunces",
+  "name": "Modern heritage",
+  "heading": "Manrope",
+  "body": "Fraunces",
+  "arabic": false,
+  "display": false,
+  "scripts": [
+   "Latin"
+  ],
+  "weights": [
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "fontsource": {
+   "heading": "manrope",
+   "body": "fraunces"
+  }
+ },
+ {
+  "id": "montserrat-work",
+  "name": "Geometric order",
+  "heading": "Montserrat",
+  "body": "Work Sans",
+  "arabic": false,
+  "display": false,
+  "scripts": [
+   "Latin"
+  ],
+  "weights": [
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "fontsource": {
+   "heading": "montserrat",
+   "body": "work-sans"
+  }
+ },
+ {
+  "id": "space-inter",
+  "name": "Technical minimal",
+  "heading": "Space Grotesk",
+  "body": "Inter",
+  "arabic": false,
+  "display": false,
+  "scripts": [
+   "Latin"
+  ],
+  "weights": [
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "fontsource": {
+   "heading": "space-grotesk",
+   "body": "inter"
+  }
+ },
+ {
+  "id": "tajawal-cairo",
+  "name": "Arabic modern",
+  "heading": "Tajawal",
+  "body": "Cairo",
+  "arabic": true,
+  "display": false,
+  "scripts": [
+   "Arabic",
+   "Latin"
+  ],
+  "weights": [
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "fontsource": {
+   "heading": "tajawal",
+   "body": "cairo"
+  }
+ },
+ {
+  "id": "cairo-tajawal",
+  "name": "Arabic editorial",
+  "heading": "Cairo",
+  "body": "Tajawal",
+  "arabic": true,
+  "display": false,
+  "scripts": [
+   "Arabic",
+   "Latin"
+  ],
+  "weights": [
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "fontsource": {
+   "heading": "cairo",
+   "body": "tajawal"
+  }
+ }
+]

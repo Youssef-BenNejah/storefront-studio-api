@@ -11,12 +11,20 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.mongodb.config.EnableMongoAuditing;
+import org.springframework.data.mongodb.core.convert.MongoCustomConversions;
 
 @Configuration
 @EnableMongoAuditing
 public class MongoConfig {
 	@Value("${spring.data.mongodb.uri}")
 	private String mongoUri;
+
+	/** Money is a {@code BigDecimal}; store it as Decimal128 (not as a string). */
+	@Bean
+	public MongoCustomConversions mongoCustomConversions() {
+		return MongoCustomConversions.create(adapter -> adapter
+				.bigDecimal(MongoCustomConversions.BigDecimalRepresentation.DECIMAL128));
+	}
 
 	@Bean
 	public MongoClient mongoClient() {

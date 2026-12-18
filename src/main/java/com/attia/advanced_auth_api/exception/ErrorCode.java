@@ -19,6 +19,15 @@ public final class ErrorCode {
 	public static final String RATE_LIMITED = "RATE_LIMITED";
 	public static final String METHOD_NOT_ALLOWED = "METHOD_NOT_ALLOWED";
 	public static final String INTERNAL_ERROR = "INTERNAL_ERROR";
+	public static final String STORE_SUSPENDED = "STORE_SUSPENDED";
+	public static final String SLUG_TAKEN = "SLUG_TAKEN";
+	public static final String DOMAIN_TAKEN = "DOMAIN_TAKEN";
+	public static final String DOMAIN_INVALID = "DOMAIN_INVALID";
+	public static final String DOMAIN_BLOCKED = "DOMAIN_BLOCKED";
+	public static final String CURRENCY_LOCKED = "CURRENCY_LOCKED";
+	public static final String CONTRAST_FAILED = "CONTRAST_FAILED";
+	public static final String STALE_VERSION = "STALE_VERSION";
+	public static final String IDEMPOTENCY_KEY_REUSED = "IDEMPOTENCY_KEY_REUSED";
 
 	private ErrorCode() {
 	}

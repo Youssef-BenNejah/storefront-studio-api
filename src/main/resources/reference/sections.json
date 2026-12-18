@@ -1,0 +1,54 @@
+[
+ {
+  "id": "announcement",
+  "variants": 3
+ },
+ {
+  "id": "header",
+  "variants": 1
+ },
+ {
+  "id": "hero",
+  "variants": 6
+ },
+ {
+  "id": "categories",
+  "variants": 4
+ },
+ {
+  "id": "products",
+  "variants": 4
+ },
+ {
+  "id": "promo",
+  "variants": 3
+ },
+ {
+  "id": "story",
+  "variants": 3
+ },
+ {
+  "id": "testimonials",
+  "variants": 3
+ },
+ {
+  "id": "features",
+  "variants": 3
+ },
+ {
+  "id": "instagram",
+  "variants": 1
+ },
+ {
+  "id": "newsletter",
+  "variants": 1
+ },
+ {
+  "id": "faq",
+  "variants": 1
+ },
+ {
+  "id": "footer",
+  "variants": 4
+ }
+]

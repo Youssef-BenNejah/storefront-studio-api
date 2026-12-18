@@ -1,0 +1,51 @@
+[
+ {
+  "code": "TND",
+  "symbol": "DT",
+  "decimals": 3,
+  "locale": "fr-TN",
+  "taxHint": 19
+ },
+ {
+  "code": "EUR",
+  "symbol": "€",
+  "decimals": 2,
+  "locale": "fr-FR",
+  "taxHint": 20
+ },
+ {
+  "code": "USD",
+  "symbol": "$",
+  "decimals": 2,
+  "locale": "en-US",
+  "taxHint": 0
+ },
+ {
+  "code": "MAD",
+  "symbol": "MAD",
+  "decimals": 2,
+  "locale": "fr-MA",
+  "taxHint": 20
+ },
+ {
+  "code": "DZD",
+  "symbol": "DA",
+  "decimals": 2,
+  "locale": "fr-DZ",
+  "taxHint": 19
+ },
+ {
+  "code": "AED",
+  "symbol": "AED",
+  "decimals": 2,
+  "locale": "en-AE",
+  "taxHint": 5
+ },
+ {
+  "code": "SAR",
+  "symbol": "SAR",
+  "decimals": 2,
+  "locale": "ar-SA",
+  "taxHint": 15
+ }
+]

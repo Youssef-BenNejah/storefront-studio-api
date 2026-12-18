@@ -38,4 +38,23 @@ public class RateLimitService {
 		long seconds = (probe.getNanosToWaitForRefill() + 999_999_999L) / 1_000_000_000L;
 		return OptionalLong.of(Math.max(1, seconds));
 	}
+
+	/**
+	 * Like {@link #tryConsume} but only looks: nothing is consumed. Used where only successful operations should
+	 * count against the limit (a rejected request must not use up the quota).
+	 *
+	 * @return empty when a token is available, otherwise the number of seconds to wait
+	 */
+	public OptionalLong peek(RateLimitRule rule, String subject) {
+		BucketConfiguration configuration = BucketConfiguration.builder()
+				.addLimit(Bandwidth.classic(rule.capacity(), Refill.greedy(rule.capacity(), rule.window())))
+				.build();
+		byte[] key = (rule.name() + ":" + subject).getBytes(StandardCharsets.UTF_8);
+		Bucket bucket = proxyManager.builder().build(key, configuration);
+		var probe = bucket.estimateAbilityToConsume(1);
+		if (probe.canBeConsumed()) {
+			return OptionalLong.empty();
+		}
+		return OptionalLong.of(Math.max(1, (probe.getNanosToWaitForRefill() + 999_999_999L) / 1_000_000_000L));
+	}
 }

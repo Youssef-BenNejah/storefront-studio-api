@@ -1,0 +1,1322 @@
+{
+ "fashion": {
+  "label": {
+   "en": "Fashion & apparel",
+   "fr": "Mode & vêtements",
+   "ar": "الأزياء والملابس"
+  },
+  "categories": [
+   {
+    "en": "Dresses",
+    "fr": "Robes",
+    "ar": "فساتين"
+   },
+   {
+    "en": "Knitwear",
+    "fr": "Maille",
+    "ar": "ملابس محاكة"
+   },
+   {
+    "en": "Tailoring",
+    "fr": "Pantalon",
+    "ar": "قمصان"
+   },
+   {
+    "en": "Outerwear",
+    "fr": "Manteaux",
+    "ar": "معاطف"
+   },
+   {
+    "en": "Accessories",
+    "fr": "Accessoires",
+    "ar": "إكسسوارات"
+   },
+   {
+    "en": "Essentials",
+    "fr": "Essentiels",
+    "ar": "أساسيات"
+   }
+  ],
+  "products": [
+   {
+    "name": {
+     "en": "Aria Linen Dress",
+     "fr": "Robe en lin Aria",
+     "ar": "فستان آريا الكتاني"
+    },
+    "price": 189
+   },
+   {
+    "name": {
+     "en": "Form Overshirt",
+     "fr": "Surchemise Form",
+     "ar": "قميص فورم الخارجي"
+    },
+    "price": 145
+   },
+   {
+    "name": {
+     "en": "Muse Wide Trousers",
+     "fr": "Pantalon ample Muse",
+     "ar": "بنطال موس الواسع"
+    },
+    "price": 128
+   },
+   {
+    "name": {
+     "en": "Cloud Merino Knit",
+     "fr": "Pull mérinos Cloud",
+     "ar": "سترة كلاود من الميرينو"
+    },
+    "price": 155
+   },
+   {
+    "name": {
+     "en": "Studio Silk Scarf",
+     "fr": "Foulard en soie Studio",
+     "ar": "وشاح ستوديو الحريري"
+    },
+    "price": 74
+   },
+   {
+    "name": {
+     "en": "Arc Structured Blazer",
+     "fr": "Blazer structuré Arc",
+     "ar": "سترة آرك الرسمية"
+    },
+    "price": 260
+   },
+   {
+    "name": {
+     "en": "Everyday Rib Tee",
+     "fr": "T-shirt côtelé Everyday",
+     "ar": "تيشيرت إفريداي المضلع"
+    },
+    "price": 48
+   },
+   {
+    "name": {
+     "en": "Lune Pleated Skirt",
+     "fr": "Jupe plissée Lune",
+     "ar": "تنورة لون المكشكشة"
+    },
+    "price": 138
+   }
+  ],
+  "detail": {
+   "en": "Cut for an easy silhouette in a soft, considered fabric. Finished with precise seams and designed for repeat wear.",
+   "fr": "Une coupe fluide dans une matière douce et choisie avec soin. Des finitions précises, pensées pour être portées souvent.",
+   "ar": "قصة مريحة من قماش ناعم ومختار بعناية، مع خياطة دقيقة وتصميم مناسب للاستخدام المتكرر."
+  },
+  "hero": {
+   "title": {
+    "en": "Wear your own point of view.",
+    "fr": "Affirmez votre style.",
+    "ar": "ارتدِ ما يعبّر عنك."
+   },
+   "subtitle": {
+    "en": "Considered silhouettes, tactile fabrics, and small runs made to live beyond the season.",
+    "fr": "Des silhouettes étudiées, des matières tactiles et de petites séries qui traversent les saisons.",
+    "ar": "قصّات مدروسة وأقمشة مميزة وإصدارات محدودة تتجاوز المواسم."
+   },
+   "cta": {
+    "en": "Explore the collection",
+    "fr": "Découvrir la collection",
+    "ar": "اكتشف المجموعة"
+   },
+   "announcement": {
+    "en": "Complimentary shipping on orders over 200",
+    "fr": "Livraison offerte dès 200 d’achat",
+    "ar": "شحن مجاني للطلبات فوق 200"
+   }
+  }
+ },
+ "perfume-beauty": {
+  "label": {
+   "en": "Perfume & beauty",
+   "fr": "Parfum & beauté",
+   "ar": "العطور والجمال"
+  },
+  "categories": [
+   {
+    "en": "Eau de parfum",
+    "fr": "Eaux de parfum",
+    "ar": "ماء عطر"
+   },
+   {
+    "en": "Home scent",
+    "fr": "Parfums d’intérieur",
+    "ar": "عطور المنزل"
+   },
+   {
+    "en": "Body care",
+    "fr": "Soins du corps",
+    "ar": "العناية بالجسم"
+   },
+   {
+    "en": "Skincare",
+    "fr": "Soins visage",
+    "ar": "العناية بالبشرة"
+   },
+   {
+    "en": "Discovery sets",
+    "fr": "Coffrets découverte",
+    "ar": "مجموعات تجريبية"
+   },
+   {
+    "en": "Gifts",
+    "fr": "Cadeaux",
+    "ar": "هدايا"
+   }
+  ],
+  "products": [
+   {
+    "name": {
+     "en": "Oud Royal 50ml",
+     "fr": "Oud Royal 50ml",
+     "ar": "عود رويال 50 مل"
+    },
+    "price": 220
+   },
+   {
+    "name": {
+     "en": "Neroli Veil",
+     "fr": "Voile de Néroli",
+     "ar": "غشاء النيرولي"
+    },
+    "price": 145
+   },
+   {
+    "name": {
+     "en": "Amber No. 08",
+     "fr": "Ambre N° 08",
+     "ar": "عنبر رقم 08"
+    },
+    "price": 175
+   },
+   {
+    "name": {
+     "en": "Rose Minérale",
+     "fr": "Rose Minérale",
+     "ar": "ورد مينيرال"
+    },
+    "price": 165
+   },
+   {
+    "name": {
+     "en": "Santal Skin Musk",
+     "fr": "Musc Peau de Santal",
+     "ar": "مسك الصندل"
+    },
+    "price": 155
+   },
+   {
+    "name": {
+     "en": "Cedar Atlas Candle",
+     "fr": "Bougie Cèdre de l’Atlas",
+     "ar": "شمعة أرز الأطلس"
+    },
+    "price": 68
+   },
+   {
+    "name": {
+     "en": "Orange Blossom Oil",
+     "fr": "Huile de Fleur d’Oranger",
+     "ar": "زيت زهر البرتقال"
+    },
+    "price": 82
+   },
+   {
+    "name": {
+     "en": "The Discovery Ritual",
+     "fr": "Le Rituel Découverte",
+     "ar": "طقس الاكتشاف"
+    },
+    "price": 58
+   }
+  ],
+  "detail": {
+   "en": "A layered composition with a bright opening, an expressive heart and a soft, lasting trail. Blended and bottled in small batches.",
+   "fr": "Une composition en couches, à l’ouverture lumineuse, au cœur expressif et au sillage délicat. Mélangé et embouteillé en petites séries.",
+   "ar": "تركيبة متعددة الطبقات بافتتاحية مشرقة وقلب معبّر وأثر ناعم يدوم. تم مزجها وتعبئتها على دفعات صغيرة."
+  },
+  "hero": {
+   "title": {
+    "en": "A scent only you could wear.",
+    "fr": "Un parfum qui ne ressemble qu’à vous.",
+    "ar": "عطر يشبهك وحدك."
+   },
+   "subtitle": {
+    "en": "Rare botanicals and resonant woods, composed in small batches with a unmistakable signature.",
+    "fr": "Botaniques rares et bois profonds, composés en petites séries avec une signature inoubliable.",
+    "ar": "نباتات نادرة وأخشاب عميقة، مركبة على دفعات صغيرة بلمسة لا تُنسى."
+   },
+   "cta": {
+    "en": "Find your signature",
+    "fr": "Trouver ma signature",
+    "ar": "اكتشف عطرك"
+   },
+   "announcement": {
+    "en": "Two fragrance samples with every order",
+    "fr": "Deux échantillons offerts avec chaque commande",
+    "ar": "عينتان من العطور مع كل طلب"
+   }
+  }
+ },
+ "electronics": {
+  "label": {
+   "en": "Electronics",
+   "fr": "Électronique",
+   "ar": "الإلكترونيات"
+  },
+  "categories": [
+   {
+    "en": "Audio",
+    "fr": "Audio",
+    "ar": "الصوتيات"
+   },
+   {
+    "en": "Wearables",
+    "fr": "Objets connectés",
+    "ar": "الأجهزة القابلة للارتداء"
+   },
+   {
+    "en": "Mobile",
+    "fr": "Mobile",
+    "ar": "الهواتف"
+   },
+   {
+    "en": "Workspace",
+    "fr": "Espace de travail",
+    "ar": "مساحة العمل"
+   },
+   {
+    "en": "Smart home",
+    "fr": "Maison connectée",
+    "ar": "المنزل الذكي"
+   },
+   {
+    "en": "Accessories",
+    "fr": "Accessoires",
+    "ar": "إكسسوارات"
+   }
+  ],
+  "products": [
+   {
+    "name": {
+     "en": "Pulse One Headphones",
+     "fr": "Casque Pulse One",
+     "ar": "سماعات بالس وان"
+    },
+    "price": 349
+   },
+   {
+    "name": {
+     "en": "Orbit Mini Speaker",
+     "fr": "Enceinte Orbit Mini",
+     "ar": "مكبر أوربت ميني"
+    },
+    "price": 129
+   },
+   {
+    "name": {
+     "en": "Focus S Smartwatch",
+     "fr": "Montre Focus S",
+     "ar": "ساعة فوكاس إس"
+    },
+    "price": 289
+   },
+   {
+    "name": {
+     "en": "Nimbus Phone X2",
+     "fr": "Téléphone Nimbus X2",
+     "ar": "هاتف نيمبوس إكس2"
+    },
+    "price": 899
+   },
+   {
+    "name": {
+     "en": "Arc Mechanical Keys",
+     "fr": "Clavier mécanique Arc",
+     "ar": "لوحة مفاتيح آرك"
+    },
+    "price": 159
+   },
+   {
+    "name": {
+     "en": "Halo Charge Dock",
+     "fr": "Station Halo Charge",
+     "ar": "قاعدة هالو للشحن"
+    },
+    "price": 89
+   },
+   {
+    "name": {
+     "en": "Beam Portable Projector",
+     "fr": "Projecteur portable Beam",
+     "ar": "جهاز العرض بيم"
+    },
+    "price": 549
+   },
+   {
+    "name": {
+     "en": "Quiet ANC Earbuds",
+     "fr": "Écouteurs Quiet ANC",
+     "ar": "سماعات كوايت"
+    },
+    "price": 199
+   }
+  ],
+  "detail": {
+   "en": "Thoughtful performance in a refined, durable body. Includes a two-year limited warranty and USB-C fast charging.",
+   "fr": "Des performances réfléchies dans un boîtier raffiné et durable. Garantie limitée de deux ans et charge rapide USB-C incluses.",
+   "ar": "أداء مدروس في هيكل متين وأنيق، مع ضمان محدود لسنتين وشحن سريع عبر USB-C."
+  },
+  "hero": {
+   "title": {
+    "en": "Less noise. More possibility.",
+    "fr": "Moins de bruit. Plus de possibilités.",
+    "ar": "ضجيج أقل. إمكانات أكثر."
+   },
+   "subtitle": {
+    "en": "Beautifully capable technology, selected to make your everyday simpler and more focused.",
+    "fr": "Une technologie performante et élégante, choisie pour simplifier votre quotidien.",
+    "ar": "تقنية أنيقة وعملية مختارة لتجعل يومك أبسط وأكثر تركيزاً."
+   },
+   "cta": {
+    "en": "Shop the edit",
+    "fr": "Voir la sélection",
+    "ar": "تسوق المجموعة"
+   },
+   "announcement": {
+    "en": "Free express delivery and 30-day returns",
+    "fr": "Livraison express offerte et retours sous 30 jours",
+    "ar": "توصيل سريع مجاني وإرجاع خلال 30 يوماً"
+   }
+  }
+ },
+ "food-grocery": {
+  "label": {
+   "en": "Food & grocery",
+   "fr": "Épicerie & gourmet",
+   "ar": "الأغذية والبقالة"
+  },
+  "categories": [
+   {
+    "en": "Pantry",
+    "fr": "Placard",
+    "ar": "المؤونة"
+   },
+   {
+    "en": "Oils & honey",
+    "fr": "Huiles & miels",
+    "ar": "الزيوت والعسل"
+   },
+   {
+    "en": "Coffee & tea",
+    "fr": "Café & thé",
+    "ar": "القهوة والشاي"
+   },
+   {
+    "en": "Snacks",
+    "fr": "En-cas",
+    "ar": "الوجبات الخفيفة"
+   },
+   {
+    "en": "Spices",
+    "fr": "Épices",
+    "ar": "التوابل"
+   },
+   {
+    "en": "Gift boxes",
+    "fr": "Coffrets",
+    "ar": "علب الهدايا"
+   }
+  ],
+  "products": [
+   {
+    "name": {
+     "en": "First Harvest Olive Oil",
+     "fr": "Huile d’Olive Première Récolte",
+     "ar": "زيت الزيتون الأول"
+    },
+    "price": 42
+   },
+   {
+    "name": {
+     "en": "Wild Orange Blossom Honey",
+     "fr": "Miel Sauvage de Fleur d’Oranger",
+     "ar": "عسل زهر البرتقال البري"
+    },
+    "price": 28
+   },
+   {
+    "name": {
+     "en": "Atlas Coffee Beans",
+     "fr": "Grains de Café Atlas",
+     "ar": "حبوب قهوة الأطلس"
+    },
+    "price": 24
+   },
+   {
+    "name": {
+     "en": "Seven Spice Ras el Hanout",
+     "fr": "Ras el Hanout Sept Épices",
+     "ar": "رأس الحانوت بسبع توابل"
+    },
+    "price": 16
+   },
+   {
+    "name": {
+     "en": "Sea Salt Almonds",
+     "fr": "Amandes au Sel de Mer",
+     "ar": "لوز بملح البحر"
+    },
+    "price": 19
+   },
+   {
+    "name": {
+     "en": "Organic Deglet Nour Dates",
+     "fr": "Dattes Deglet Nour Bio",
+     "ar": "تمر دقلة نور العضوي"
+    },
+    "price": 22
+   },
+   {
+    "name": {
+     "en": "Mountain Mint Tea",
+     "fr": "Thé à la Menthe de Montagne",
+     "ar": "شاي النعناع الجبلي"
+    },
+    "price": 18
+   },
+   {
+    "name": {
+     "en": "The Pantry Gift Crate",
+     "fr": "Le Coffret du Placard",
+     "ar": "صندوق هدايا المؤونة"
+    },
+    "price": 95
+   }
+  ],
+  "detail": {
+   "en": "Sourced from independent growers and packed at peak freshness. Full origin and harvest details appear on every label.",
+   "fr": "Issu de producteurs indépendants et conditionné à maturité. L’origine et la récolte sont indiquées sur chaque étiquette.",
+   "ar": "من مزارعين مستقلين ومعبأ في ذروة نضارته، مع بيانات المصدر والحصاد على كل عبوة."
+  },
+  "hero": {
+   "title": {
+    "en": "Good food starts with good soil.",
+    "fr": "La bonne cuisine commence par une bonne terre.",
+    "ar": "الطعام الجيد يبدأ من أرض جيدة."
+   },
+   "subtitle": {
+    "en": "Honest pantry staples from growers we know, delivered fresh to your kitchen.",
+    "fr": "Des produits sincères de producteurs que nous connaissons, livrés frais dans votre cuisine.",
+    "ar": "مكونات أصيلة من مزارعين نعرفهم، تصل طازجة إلى مطبخك."
+   },
+   "cta": {
+    "en": "Fill your pantry",
+    "fr": "Remplir mon placard",
+    "ar": "املأ مخزونك"
+   },
+   "announcement": {
+    "en": "Fresh from this season’s harvest · Free delivery over 120",
+    "fr": "De la récolte de saison · Livraison offerte dès 120",
+    "ar": "من حصاد هذا الموسم · توصيل مجاني فوق 120"
+   }
+  }
+ },
+ "home-decor": {
+  "label": {
+   "en": "Home & decor",
+   "fr": "Maison & décoration",
+   "ar": "المنزل والديكور"
+  },
+  "categories": [
+   {
+    "en": "Vases",
+    "fr": "Vases",
+    "ar": "المزهريات"
+   },
+   {
+    "en": "Lighting",
+    "fr": "Luminaires",
+    "ar": "الإضاءة"
+   },
+   {
+    "en": "Textiles",
+    "fr": "Textiles",
+    "ar": "المنسوجات"
+   },
+   {
+    "en": "Tableware",
+    "fr": "Art de la table",
+    "ar": "أدوات المائدة"
+   },
+   {
+    "en": "Wall art",
+    "fr": "Décoration murale",
+    "ar": "ديكور الجدران"
+   },
+   {
+    "en": "Furniture",
+    "fr": "Mobilier",
+    "ar": "الأثاث"
+   }
+  ],
+  "products": [
+   {
+    "name": {
+     "en": "Duna Sculpted Vase",
+     "fr": "Vase Sculpté Duna",
+     "ar": "مزهرية دونا"
+    },
+    "price": 88
+   },
+   {
+    "name": {
+     "en": "Halo Linen Pendant",
+     "fr": "Suspension en Lin Halo",
+     "ar": "مصباح هالو الكتاني"
+    },
+    "price": 210
+   },
+   {
+    "name": {
+     "en": "Terra Serving Bowl",
+     "fr": "Saladier Terra",
+     "ar": "وعاء تيرا"
+    },
+    "price": 72
+   },
+   {
+    "name": {
+     "en": "Nook Wool Cushion",
+     "fr": "Coussin en Laine Nook",
+     "ar": "وسادة نوك الصوفية"
+    },
+    "price": 64
+   },
+   {
+    "name": {
+     "en": "Forma Side Table",
+     "fr": "Table d’Appoint Forma",
+     "ar": "طاولة فورما الجانبية"
+    },
+    "price": 340
+   },
+   {
+    "name": {
+     "en": "Tide Stoneware Set",
+     "fr": "Service en Grès Tide",
+     "ar": "طقم تايد الخزفي"
+    },
+    "price": 125
+   },
+   {
+    "name": {
+     "en": "Sol Woven Throw",
+     "fr": "Plaid Tissé Sol",
+     "ar": "غطاء سول المنسوج"
+    },
+    "price": 118
+   },
+   {
+    "name": {
+     "en": "Arches Framed Print",
+     "fr": "Affiche Encadrée Arches",
+     "ar": "لوحة أقواس مؤطرة"
+    },
+    "price": 96
+   }
+  ],
+  "detail": {
+   "en": "Made in a small workshop from honest materials. Natural variation in tone and texture makes every piece subtly unique.",
+   "fr": "Fabriqué dans un petit atelier avec des matériaux sincères. Les variations naturelles rendent chaque pièce subtilement unique.",
+   "ar": "صنع في ورشة صغيرة من مواد أصيلة، وتجعل الاختلافات الطبيعية في اللون والملمس كل قطعة فريدة."
+  },
+  "hero": {
+   "title": {
+    "en": "Make room for a life well lived.",
+    "fr": "Faites place à une vie bien vécue.",
+    "ar": "افسح مجالاً لحياة جميلة."
+   },
+   "subtitle": {
+    "en": "Tactile objects and quiet forms, made by small workshops to bring character to your everyday.",
+    "fr": "Objets tactiles et formes paisibles, fabriqués par de petits ateliers pour habiller votre quotidien.",
+    "ar": "قطع ملموسة وأشكال هادئة من ورش صغيرة تضيف شخصية ليومك."
+   },
+   "cta": {
+    "en": "Explore the collection",
+    "fr": "Découvrir la collection",
+    "ar": "اكتشف المجموعة"
+   },
+   "announcement": {
+    "en": "Handmade in small batches · Easy 14-day returns",
+    "fr": "Fait main en petites séries · Retours faciles sous 14 jours",
+    "ar": "صناعة يدوية بدفعات صغيرة · إرجاع سهل خلال 14 يوماً"
+   }
+  }
+ },
+ "jewelry": {
+  "label": {
+   "en": "Jewelry",
+   "fr": "Bijoux",
+   "ar": "المجوهرات"
+  },
+  "categories": [
+   {
+    "en": "Rings",
+    "fr": "Bagues",
+    "ar": "خواتم"
+   },
+   {
+    "en": "Necklaces",
+    "fr": "Colliers",
+    "ar": "قلائد"
+   },
+   {
+    "en": "Earrings",
+    "fr": "Boucles d’oreilles",
+    "ar": "أقراط"
+   },
+   {
+    "en": "Bracelets",
+    "fr": "Bracelets",
+    "ar": "أساور"
+   },
+   {
+    "en": "Bridal",
+    "fr": "Mariage",
+    "ar": "الزفاف"
+   },
+   {
+    "en": "Gifts",
+    "fr": "Cadeaux",
+    "ar": "هدايا"
+   }
+  ],
+  "products": [
+   {
+    "name": {
+     "en": "Celeste Signet Ring",
+     "fr": "Chevalière Céleste",
+     "ar": "خاتم سيليست"
+    },
+    "price": 320
+   },
+   {
+    "name": {
+     "en": "Luna Drop Necklace",
+     "fr": "Collier Goutte Luna",
+     "ar": "قلادة لونا"
+    },
+    "price": 280
+   },
+   {
+    "name": {
+     "en": "Aya Pearl Studs",
+     "fr": "Clous de Perles Aya",
+     "ar": "أقراط آية اللؤلؤية"
+    },
+    "price": 190
+   },
+   {
+    "name": {
+     "en": "Vermeil Rope Bracelet",
+     "fr": "Bracelet Corde en Vermeil",
+     "ar": "سوار فيرميل"
+    },
+    "price": 240
+   },
+   {
+    "name": {
+     "en": "Solstice Band",
+     "fr": "Alliance Solstice",
+     "ar": "خاتم سولستيس"
+    },
+    "price": 350
+   },
+   {
+    "name": {
+     "en": "North Star Pendant",
+     "fr": "Pendentif Étoile du Nord",
+     "ar": "قلادة نجمة الشمال"
+    },
+    "price": 295
+   },
+   {
+    "name": {
+     "en": "Duo Sculpted Hoops",
+     "fr": "Créoles Sculptées Duo",
+     "ar": "أقراط ديو الدائرية"
+    },
+    "price": 175
+   },
+   {
+    "name": {
+     "en": "Heirloom Gift Set",
+     "fr": "Coffret Héritage",
+     "ar": "طقم الإرث"
+    },
+    "price": 520
+   }
+  ],
+  "detail": {
+   "en": "Hand-finished in recycled sterling silver with a thick 18k gold vermeil finish. Presented in a linen-lined keepsake box.",
+   "fr": "Finition main en argent sterling recyclé et vermeil or 18 carats épais. Présenté dans un écrin doublé de lin.",
+   "ar": "صقل يدوي من الفضة الإسترلينية المعاد تدويرها مع طلاء ذهبي عيار 18، في علبة مبطنة بالكتان."
+  },
+  "hero": {
+   "title": {
+    "en": "Small objects. Lasting meaning.",
+    "fr": "Petits objets. Souvenirs éternels.",
+    "ar": "قطع صغيرة. معانٍ تدوم."
+   },
+   "subtitle": {
+    "en": "Modern heirlooms shaped by hand in recycled metals and quietly luminous stones.",
+    "fr": "Bijoux héritage façonnés à la main en métaux recyclés et pierres délicatement lumineuses.",
+    "ar": "مجوهرات عصرية مصنوعة يدوياً من معادن معاد تدويرها وأحجار مضيئة بهدوء."
+   },
+   "cta": {
+    "en": "Discover the pieces",
+    "fr": "Découvrir les bijoux",
+    "ar": "اكتشف القطع"
+   },
+   "announcement": {
+    "en": "Complimentary gift wrapping and insured delivery",
+    "fr": "Emballage cadeau et livraison assurée offerts",
+    "ar": "تغليف هدايا وتوصيل مؤمن مجاناً"
+   }
+  }
+ },
+ "sports": {
+  "label": {
+   "en": "Sports & outdoors",
+   "fr": "Sport & plein air",
+   "ar": "الرياضة والهواء الطلق"
+  },
+  "categories": [
+   {
+    "en": "Training",
+    "fr": "Entraînement",
+    "ar": "التدريب"
+   },
+   {
+    "en": "Running",
+    "fr": "Course",
+    "ar": "الجري"
+   },
+   {
+    "en": "Yoga",
+    "fr": "Yoga",
+    "ar": "اليوغا"
+   },
+   {
+    "en": "Outdoor",
+    "fr": "Outdoor",
+    "ar": "الهواء الطلق"
+   },
+   {
+    "en": "Recovery",
+    "fr": "Récupération",
+    "ar": "الاستشفاء"
+   },
+   {
+    "en": "Accessories",
+    "fr": "Accessoires",
+    "ar": "إكسسوارات"
+   }
+  ],
+  "products": [
+   {
+    "name": {
+     "en": "Tempo Trail Runner",
+     "fr": "Chaussure Tempo Trail",
+     "ar": "حذاء تيمبو تريل"
+    },
+    "price": 210
+   },
+   {
+    "name": {
+     "en": "Core Flex Training Shoe",
+     "fr": "Chaussure Core Flex",
+     "ar": "حذاء كور فليكس"
+    },
+    "price": 180
+   },
+   {
+    "name": {
+     "en": "Ground Pro Yoga Mat",
+     "fr": "Tapis Ground Pro",
+     "ar": "سجادة جراوند برو"
+    },
+    "price": 95
+   },
+   {
+    "name": {
+     "en": "Summit 18L Pack",
+     "fr": "Sac Summit 18L",
+     "ar": "حقيبة ساميت 18 لتر"
+    },
+    "price": 145
+   },
+   {
+    "name": {
+     "en": "Flow Insulated Bottle",
+     "fr": "Gourde Isotherme Flow",
+     "ar": "قارورة فلو الحرارية"
+    },
+    "price": 45
+   },
+   {
+    "name": {
+     "en": "Form Resistance Kit",
+     "fr": "Kit de Résistance Form",
+     "ar": "طقم فورم للمقاومة"
+    },
+    "price": 65
+   },
+   {
+    "name": {
+     "en": "Recover Massage Roller",
+     "fr": "Rouleau de Massage Recover",
+     "ar": "أسطوانة ريكافر"
+    },
+    "price": 58
+   },
+   {
+    "name": {
+     "en": "Motion Training Set",
+     "fr": "Ensemble Motion Training",
+     "ar": "طقم موشن للتدريب"
+    },
+    "price": 135
+   }
+  ],
+  "detail": {
+   "en": "Tested through long sessions and changing conditions. Breathable, durable and designed to move without distraction.",
+   "fr": "Testé pendant de longues sessions et dans des conditions changeantes. Respirant, durable et conçu pour bouger librement.",
+   "ar": "تم اختباره في جلسات طويلة وظروف متغيرة، بتصميم متين وجيد التهوية يمنحك حرية الحركة."
+  },
+  "hero": {
+   "title": {
+    "en": "Built for your next move.",
+    "fr": "Pensé pour votre prochain mouvement.",
+    "ar": "مصمم لخطوتك القادمة."
+   },
+   "subtitle": {
+    "en": "Dependable equipment for early starts, long miles and the work nobody sees.",
+    "fr": "Équipement fiable pour les départs matinaux, les longues distances et les efforts invisibles.",
+    "ar": "معدات موثوقة للبدايات المبكرة والمسافات الطويلة والجهد الذي لا يراه أحد."
+   },
+   "cta": {
+    "en": "Gear up",
+    "fr": "S’équiper",
+    "ar": "جهز نفسك"
+   },
+   "announcement": {
+    "en": "Free exchanges for 30 days · Built to go further",
+    "fr": "Échanges offerts 30 jours · Conçu pour aller plus loin",
+    "ar": "استبدال مجاني لمدة 30 يوماً · مصمم لتذهب أبعد"
+   }
+  }
+ },
+ "books-stationery": {
+  "label": {
+   "en": "Books & stationery",
+   "fr": "Livres & papeterie",
+   "ar": "الكتب والقرطاسية"
+  },
+  "categories": [
+   {
+    "en": "Notebooks",
+    "fr": "Carnets",
+    "ar": "دفاتر"
+   },
+   {
+    "en": "Writing",
+    "fr": "Écriture",
+    "ar": "الكتابة"
+   },
+   {
+    "en": "Art supplies",
+    "fr": "Fournitures d’art",
+    "ar": "مستلزمات فنية"
+   },
+   {
+    "en": "Desk objects",
+    "fr": "Objets de bureau",
+    "ar": "أدوات المكتب"
+   },
+   {
+    "en": "Books",
+    "fr": "Livres",
+    "ar": "كتب"
+   },
+   {
+    "en": "Gift sets",
+    "fr": "Coffrets",
+    "ar": "أطقم هدايا"
+   }
+  ],
+  "products": [
+   {
+    "name": {
+     "en": "Field Notes Linen Journal",
+     "fr": "Carnet en Lin Field Notes",
+     "ar": "دفتر فيلد نوتس"
+    },
+    "price": 38
+   },
+   {
+    "name": {
+     "en": "Studio Fountain Pen",
+     "fr": "Stylo Plume Studio",
+     "ar": "قلم ستوديو الحبر"
+    },
+    "price": 110
+   },
+   {
+    "name": {
+     "en": "Daily Practice Planner",
+     "fr": "Agenda Daily Practice",
+     "ar": "مخطط الممارسة اليومية"
+    },
+    "price": 46
+   },
+   {
+    "name": {
+     "en": "Pigment Watercolor Set",
+     "fr": "Set Aquarelle Pigment",
+     "ar": "طقم ألوان بيغمنت"
+    },
+    "price": 72
+   },
+   {
+    "name": {
+     "en": "The Creative Mind",
+     "fr": "L’Esprit Créatif",
+     "ar": "العقل المبدع"
+    },
+    "price": 34
+   },
+   {
+    "name": {
+     "en": "Architect Desk Tray",
+     "fr": "Vide-poche Architect",
+     "ar": "صينية آركيتكت"
+    },
+    "price": 58
+   },
+   {
+    "name": {
+     "en": "Washi Geometry Collection",
+     "fr": "Collection Washi Geometry",
+     "ar": "مجموعة واشي الهندسية"
+    },
+    "price": 25
+   },
+   {
+    "name": {
+     "en": "Maker’s Gift Box",
+     "fr": "Coffret du Créateur",
+     "ar": "صندوق المبدع"
+    },
+    "price": 98
+   }
+  ],
+  "detail": {
+   "en": "Chosen for beautiful materials and everyday usefulness. Paper is acid-free and responsibly sourced from managed forests.",
+   "fr": "Choisi pour ses belles matières et son utilité quotidienne. Papier sans acide issu de forêts gérées durablement.",
+   "ar": "مختار لجودة مواده وفائدته اليومية، بورق خالٍ من الأحماض ومن مصادر مسؤولة."
+  },
+  "hero": {
+   "title": {
+    "en": "Ideas deserve a beautiful beginning.",
+    "fr": "Les idées méritent un beau départ.",
+    "ar": "الأفكار تستحق بداية جميلة."
+   },
+   "subtitle": {
+    "en": "Tools for notes, sketches and plans — selected for people who still love putting pen to paper.",
+    "fr": "Des outils pour les notes, croquis et projets — pour celles et ceux qui aiment encore écrire.",
+    "ar": "أدوات للملاحظات والرسوم والخطط، لمن ما زالوا يحبون الكتابة على الورق."
+   },
+   "cta": {
+    "en": "Open your notebook",
+    "fr": "Ouvrir mon carnet",
+    "ar": "افتح دفترك"
+   },
+   "announcement": {
+    "en": "Free bookmark with every book · Plastic-free packaging",
+    "fr": "Un marque-page offert par livre · Emballage sans plastique",
+    "ar": "علامة مرجعية مجانية مع كل كتاب · تغليف بلا بلاستيك"
+   }
+  }
+ },
+ "kids-toys": {
+  "label": {
+   "en": "Kids & toys",
+   "fr": "Enfants & jouets",
+   "ar": "الأطفال والألعاب"
+  },
+  "categories": [
+   {
+    "en": "Wooden toys",
+    "fr": "Jouets en bois",
+    "ar": "ألعاب خشبية"
+   },
+   {
+    "en": "Soft friends",
+    "fr": "Doudous",
+    "ar": "ألعاب قماشية"
+   },
+   {
+    "en": "Creative play",
+    "fr": "Jeux créatifs",
+    "ar": "ألعاب إبداعية"
+   },
+   {
+    "en": "Learning",
+    "fr": "Apprentissage",
+    "ar": "التعلم"
+   },
+   {
+    "en": "Outdoor",
+    "fr": "Plein air",
+    "ar": "الهواء الطلق"
+   },
+   {
+    "en": "Gifts",
+    "fr": "Cadeaux",
+    "ar": "هدايا"
+   }
+  ],
+  "products": [
+   {
+    "name": {
+     "en": "Milo Wooden Train",
+     "fr": "Train en Bois Milo",
+     "ar": "قطار ميلو الخشبي"
+    },
+    "price": 68
+   },
+   {
+    "name": {
+     "en": "Pip the Sleepy Bear",
+     "fr": "Pip l’Ours Rêveur",
+     "ar": "الدب بيب الحالم"
+    },
+    "price": 52
+   },
+   {
+    "name": {
+     "en": "Rainbow Building Blocks",
+     "fr": "Blocs Arc-en-ciel",
+     "ar": "مكعبات قوس قزح"
+    },
+    "price": 74
+   },
+   {
+    "name": {
+     "en": "Little Explorer Kit",
+     "fr": "Kit du Petit Explorateur",
+     "ar": "عدة المستكشف الصغير"
+    },
+    "price": 60
+   },
+   {
+    "name": {
+     "en": "Mini Maker Clay Set",
+     "fr": "Set d’Argile Mini Maker",
+     "ar": "طقم طين ميني ميكر"
+    },
+    "price": 42
+   },
+   {
+    "name": {
+     "en": "Counting Garden Game",
+     "fr": "Jeu du Jardin des Nombres",
+     "ar": "لعبة حديقة الأرقام"
+    },
+    "price": 48
+   },
+   {
+    "name": {
+     "en": "Zoom Balance Bike",
+     "fr": "Draisienne Zoom",
+     "ar": "دراجة زوم للتوازن"
+    },
+    "price": 155
+   },
+   {
+    "name": {
+     "en": "Storytime Gift Basket",
+     "fr": "Panier Cadeau Histoires",
+     "ar": "سلة هدايا القصص"
+    },
+    "price": 105
+   }
+  ],
+  "detail": {
+   "en": "Made for curious hands with child-safe finishes and durable materials. Designed for open-ended play and easy cleaning.",
+   "fr": "Conçu pour les mains curieuses avec des finitions sûres et des matériaux durables. Pour un jeu libre et un nettoyage facile.",
+   "ar": "مصنوع للأيدي الصغيرة الفضولية بمواد آمنة ومتينة، للعب الحر والتنظيف السهل."
+  },
+  "hero": {
+   "title": {
+    "en": "Big wonder for little people.",
+    "fr": "De grandes merveilles pour les petits.",
+    "ar": "دهشة كبيرة للصغار."
+   },
+   "subtitle": {
+    "en": "Playthings chosen for curiosity, imagination and the kind of fun that lasts beyond the box.",
+    "fr": "Des jouets pour la curiosité, l’imagination et un plaisir qui dure bien après l’ouverture.",
+    "ar": "ألعاب مختارة للفضول والخيال ومرح يدوم طويلاً."
+   },
+   "cta": {
+    "en": "Let’s play",
+    "fr": "À vous de jouer",
+    "ar": "هيّا نلعب"
+   },
+   "announcement": {
+    "en": "Gift wrapping included · Safety tested with care",
+    "fr": "Emballage cadeau inclus · Sécurité testée avec soin",
+    "ar": "تغليف الهدايا مشمول · مختبرة بعناية للسلامة"
+   }
+  }
+ },
+ "general": {
+  "label": {
+   "en": "General store",
+   "fr": "Boutique générale",
+   "ar": "متجر عام"
+  },
+  "categories": [
+   {
+    "en": "New arrivals",
+    "fr": "Nouveautés",
+    "ar": "وصل حديثاً"
+   },
+   {
+    "en": "Best sellers",
+    "fr": "Meilleures ventes",
+    "ar": "الأكثر مبيعاً"
+   },
+   {
+    "en": "Home",
+    "fr": "Maison",
+    "ar": "المنزل"
+   },
+   {
+    "en": "Lifestyle",
+    "fr": "Style de vie",
+    "ar": "نمط الحياة"
+   },
+   {
+    "en": "Accessories",
+    "fr": "Accessoires",
+    "ar": "إكسسوارات"
+   },
+   {
+    "en": "Gifts",
+    "fr": "Cadeaux",
+    "ar": "هدايا"
+   }
+  ],
+  "products": [
+   {
+    "name": {
+     "en": "The Everyday Tote",
+     "fr": "Le Tote Everyday",
+     "ar": "حقيبة إفريداي"
+    },
+    "price": 65
+   },
+   {
+    "name": {
+     "en": "Sunday Ceramic Mug",
+     "fr": "Mug en Céramique Sunday",
+     "ar": "كوب سانداي الخزفي"
+    },
+    "price": 32
+   },
+   {
+    "name": {
+     "en": "Wander Travel Pouch",
+     "fr": "Pochette de Voyage Wander",
+     "ar": "حقيبة واندر للسفر"
+    },
+    "price": 48
+   },
+   {
+    "name": {
+     "en": "Soft Focus Candle",
+     "fr": "Bougie Soft Focus",
+     "ar": "شمعة سوفت فوكاس"
+    },
+    "price": 38
+   },
+   {
+    "name": {
+     "en": "Good Day Cap",
+     "fr": "Casquette Good Day",
+     "ar": "قبعة غود داي"
+    },
+    "price": 35
+   },
+   {
+    "name": {
+     "en": "Slow Morning Tea Set",
+     "fr": "Set de Thé Slow Morning",
+     "ar": "طقم شاي الصباح الهادئ"
+    },
+    "price": 88
+   },
+   {
+    "name": {
+     "en": "Utility Pocket Notebook",
+     "fr": "Carnet de Poche Utility",
+     "ar": "دفتر يوتيليتي"
+    },
+    "price": 22
+   },
+   {
+    "name": {
+     "en": "Thoughtful Things Box",
+     "fr": "Boîte Thoughtful Things",
+     "ar": "صندوق الأشياء الجميلة"
+    },
+    "price": 110
+   }
+  ],
+  "detail": {
+   "en": "A useful, well-made object selected to bring a little more ease and character to daily rituals.",
+   "fr": "Un objet utile et bien fabriqué, choisi pour apporter facilité et caractère aux rituels du quotidien.",
+   "ar": "قطعة عملية ومصنوعة بعناية لتضيف سهولة وتميزاً إلى تفاصيل يومك."
+  },
+  "hero": {
+   "title": {
+    "en": "Useful things, thoughtfully chosen.",
+    "fr": "Des objets utiles, choisis avec soin.",
+    "ar": "أشياء مفيدة مختارة بعناية."
+   },
+   "subtitle": {
+    "en": "A rotating edit of well-made goods for slower mornings, lighter journeys and considered gifts.",
+    "fr": "Une sélection d’objets bien faits pour les matins doux, les voyages légers et les cadeaux attentionnés.",
+    "ar": "مجموعة متجددة من المنتجات الجيدة لصباح هادئ وسفر خفيف وهدايا مدروسة."
+   },
+   "cta": {
+    "en": "Discover something good",
+    "fr": "Découvrir la sélection",
+    "ar": "اكتشف شيئاً جميلاً"
+   },
+   "announcement": {
+    "en": "New finds every Friday · Free delivery over 100",
+    "fr": "Nouveautés chaque vendredi · Livraison offerte dès 100",
+    "ar": "اكتشافات جديدة كل جمعة · توصيل مجاني فوق 100"
+   }
+  }
+ }
+}

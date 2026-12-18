@@ -1,10 +1,18 @@
 package com.attia.advanced_auth_api.config;
 
+import com.attia.advanced_auth_api.catalog.CategoryDocument;
+import com.attia.advanced_auth_api.catalog.DiscountDocument;
+import com.attia.advanced_auth_api.catalog.ProductDocument;
 import com.attia.advanced_auth_api.document.AuditLogDocument;
 import com.attia.advanced_auth_api.document.EmailVerificationDocument;
 import com.attia.advanced_auth_api.document.PasswordResetDocument;
 import com.attia.advanced_auth_api.document.RefreshTokenDocument;
 import com.attia.advanced_auth_api.document.UserDocument;
+import com.attia.advanced_auth_api.draft.WizardDraftDocument;
+import com.attia.advanced_auth_api.store.IdempotencyRecord;
+import com.attia.advanced_auth_api.store.StoreDesignDocument;
+import com.attia.advanced_auth_api.store.StoreDocument;
+import com.attia.advanced_auth_api.store.StoreMemberDocument;
 import java.util.concurrent.TimeUnit;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
@@ -52,5 +60,59 @@ public class MongoIndexInitializer {
 				.expire(7776000L, TimeUnit.SECONDS).named("audit_logs_ttl"));
 		auditIndexes.createIndex(new Index().on("userId", Sort.Direction.ASC).on("createdAt", Sort.Direction.ASC)
 				.named("audit_logs_user_created"));
+		auditIndexes.createIndex(new Index().on("storeId", Sort.Direction.ASC).on("createdAt", Sort.Direction.DESC)
+				.sparse().named("audit_logs_store_created"));
+
+		createStoreIndexes();
+	}
+
+	/** BACKEND-API.md section 10: stores, membership, designs, catalog, drafts and idempotency keys. */
+	private void createStoreIndexes() {
+		IndexOperations stores = mongoTemplate.indexOps(StoreDocument.class);
+		stores.createIndex(new Index().on("slug", Sort.Direction.ASC).unique().named("stores_slug_unique"));
+		stores.createIndex(new Index().on("domainKey", Sort.Direction.ASC).unique().sparse()
+				.named("stores_domain_key_unique"));
+		stores.createIndex(new Index().on("ownerId", Sort.Direction.ASC).on("status", Sort.Direction.ASC)
+				.named("stores_owner_status"));
+
+		IndexOperations members = mongoTemplate.indexOps(StoreMemberDocument.class);
+		members.createIndex(new Index().on("storeId", Sort.Direction.ASC).on("userId", Sort.Direction.ASC).unique()
+				.named("store_members_store_user_unique"));
+		members.createIndex(new Index().on("userId", Sort.Direction.ASC).named("store_members_user"));
+
+		IndexOperations storeDesigns = mongoTemplate.indexOps(StoreDesignDocument.class);
+		storeDesigns.createIndex(new Index().on("storeId", Sort.Direction.ASC).on("version", Sort.Direction.DESC)
+				.unique().named("store_designs_store_version_unique"));
+		storeDesigns.createIndex(new Index().on("storeId", Sort.Direction.ASC).on("state", Sort.Direction.ASC)
+				.named("store_designs_store_state"));
+
+		IndexOperations categories = mongoTemplate.indexOps(CategoryDocument.class);
+		categories.createIndex(new Index().on("storeId", Sort.Direction.ASC).on("slug", Sort.Direction.ASC).unique()
+				.named("categories_store_slug_unique"));
+		categories.createIndex(new Index().on("storeId", Sort.Direction.ASC).on("position", Sort.Direction.ASC)
+				.named("categories_store_position"));
+
+		IndexOperations products = mongoTemplate.indexOps(ProductDocument.class);
+		products.createIndex(new Index().on("storeId", Sort.Direction.ASC).on("slug", Sort.Direction.ASC).unique()
+				.named("products_store_slug_unique"));
+		products.createIndex(new Index().on("storeId", Sort.Direction.ASC).on("sku", Sort.Direction.ASC).unique()
+				.named("products_store_sku_unique"));
+		products.createIndex(new Index().on("storeId", Sort.Direction.ASC).on("categoryId", Sort.Direction.ASC)
+				.on("status", Sort.Direction.ASC).named("products_store_category_status"));
+		products.createIndex(new Index().on("storeId", Sort.Direction.ASC).on("stock", Sort.Direction.ASC)
+				.named("products_store_stock"));
+
+		IndexOperations discounts = mongoTemplate.indexOps(DiscountDocument.class);
+		discounts.createIndex(new Index().on("storeId", Sort.Direction.ASC).on("code", Sort.Direction.ASC).unique()
+				.named("discounts_store_code_unique"));
+
+		IndexOperations drafts = mongoTemplate.indexOps(WizardDraftDocument.class);
+		drafts.createIndex(new Index().on("userId", Sort.Direction.ASC).unique().named("wizard_drafts_user_unique"));
+
+		IndexOperations idempotency = mongoTemplate.indexOps(IdempotencyRecord.class);
+		idempotency.createIndex(new Index().on("userId", Sort.Direction.ASC).on("scope", Sort.Direction.ASC)
+				.on("key", Sort.Direction.ASC).unique().named("idempotency_user_scope_key_unique"));
+		idempotency.createIndex(new Index().on("createdAt", Sort.Direction.ASC)
+				.expire(86400L, TimeUnit.SECONDS).named("idempotency_ttl_24h"));
 	}
 }

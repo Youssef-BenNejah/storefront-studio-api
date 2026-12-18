@@ -1,0 +1,306 @@
+[
+ {
+  "id": "minimal",
+  "defaults": {
+   "shape": {
+    "radius": 8,
+    "border": "hairline",
+    "shadow": "none"
+   },
+   "layout": {
+    "density": "comfortable",
+    "container": "standard",
+    "dividers": "line",
+    "grid": "uniform"
+   },
+   "surface": {
+    "texture": "flat",
+    "imageShape": "4:5",
+    "imageHover": "zoom",
+    "icons": "line"
+   },
+   "motion": "subtle",
+   "typography": {
+    "headingFont": "Playfair Display",
+    "bodyFont": "Inter",
+    "headingWeight": 600,
+    "headingTracking": -0.02,
+    "headingCase": "normal"
+   },
+   "button": {
+    "shape": "rounded",
+    "fill": "solid",
+    "size": "M",
+    "hover": "lift",
+    "case": "normal"
+   },
+   "productCardVariant": 1
+  }
+ },
+ {
+  "id": "luxury",
+  "defaults": {
+   "shape": {
+    "radius": 2,
+    "border": "hairline",
+    "shadow": "soft"
+   },
+   "layout": {
+    "density": "spacious",
+    "container": "standard",
+    "dividers": "line",
+    "grid": "featured"
+   },
+   "surface": {
+    "texture": "grain",
+    "imageShape": "3:4",
+    "imageHover": "swap",
+    "icons": "line"
+   },
+   "motion": "subtle",
+   "typography": {
+    "headingFont": "DM Serif Display",
+    "bodyFont": "DM Sans",
+    "headingWeight": 400,
+    "headingTracking": 0.01,
+    "headingCase": "normal"
+   },
+   "button": {
+    "shape": "rect",
+    "fill": "solid",
+    "size": "M",
+    "hover": "lift",
+    "case": "upper"
+   },
+   "productCardVariant": 4
+  }
+ },
+ {
+  "id": "streetwear",
+  "defaults": {
+   "shape": {
+    "radius": 0,
+    "border": "thick",
+    "shadow": "offset"
+   },
+   "layout": {
+    "density": "compact",
+    "container": "standard",
+    "dividers": "slant",
+    "grid": "carousel"
+   },
+   "surface": {
+    "texture": "dots",
+    "imageShape": "square",
+    "imageHover": "swap",
+    "icons": "line"
+   },
+   "motion": "subtle",
+   "typography": {
+    "headingFont": "Bebas Neue",
+    "bodyFont": "Roboto",
+    "headingWeight": 400,
+    "headingTracking": -0.02,
+    "headingCase": "uppercase"
+   },
+   "button": {
+    "shape": "rect",
+    "fill": "offset3d",
+    "size": "M",
+    "hover": "lift",
+    "case": "upper"
+   },
+   "productCardVariant": 3
+  }
+ },
+ {
+  "id": "organic",
+  "defaults": {
+   "shape": {
+    "radius": 24,
+    "border": "none",
+    "shadow": "soft"
+   },
+   "layout": {
+    "density": "spacious",
+    "container": "standard",
+    "dividers": "curve",
+    "grid": "masonry"
+   },
+   "surface": {
+    "texture": "paper",
+    "imageShape": "arch",
+    "imageHover": "zoom",
+    "icons": "line"
+   },
+   "motion": "subtle",
+   "typography": {
+    "headingFont": "Fraunces",
+    "bodyFont": "Manrope",
+    "headingWeight": 600,
+    "headingTracking": -0.02,
+    "headingCase": "normal"
+   },
+   "button": {
+    "shape": "pill",
+    "fill": "solid",
+    "size": "M",
+    "hover": "lift",
+    "case": "normal"
+   },
+   "productCardVariant": 7
+  }
+ },
+ {
+  "id": "playful",
+  "defaults": {
+   "shape": {
+    "radius": 24,
+    "border": "regular",
+    "shadow": "offset"
+   },
+   "layout": {
+    "density": "comfortable",
+    "container": "standard",
+    "dividers": "wave",
+    "grid": "featured"
+   },
+   "surface": {
+    "texture": "mesh",
+    "imageShape": "blob",
+    "imageHover": "tilt",
+    "icons": "line"
+   },
+   "motion": "expressive",
+   "typography": {
+    "headingFont": "Syne",
+    "bodyFont": "Inter",
+    "headingWeight": 700,
+    "headingTracking": -0.02,
+    "headingCase": "normal"
+   },
+   "button": {
+    "shape": "pill",
+    "fill": "gradient",
+    "size": "M",
+    "hover": "lift",
+    "case": "normal"
+   },
+   "productCardVariant": 8
+  }
+ },
+ {
+  "id": "brutalist",
+  "defaults": {
+   "shape": {
+    "radius": 0,
+    "border": "double",
+    "shadow": "offset"
+   },
+   "layout": {
+    "density": "compact",
+    "container": "standard",
+    "dividers": "zigzag",
+    "grid": "uniform"
+   },
+   "surface": {
+    "texture": "flat",
+    "imageShape": "square",
+    "imageHover": "border",
+    "icons": "line"
+   },
+   "motion": "subtle",
+   "typography": {
+    "headingFont": "Archivo",
+    "bodyFont": "Archivo",
+    "headingWeight": 900,
+    "headingTracking": -0.02,
+    "headingCase": "uppercase"
+   },
+   "button": {
+    "shape": "cut",
+    "fill": "outline",
+    "size": "M",
+    "hover": "lift",
+    "case": "upper"
+   },
+   "productCardVariant": 1
+  }
+ },
+ {
+  "id": "futuristic",
+  "defaults": {
+   "shape": {
+    "radius": 16,
+    "border": "hairline",
+    "shadow": "glow"
+   },
+   "layout": {
+    "density": "comfortable",
+    "container": "standard",
+    "dividers": "slant",
+    "grid": "uniform"
+   },
+   "surface": {
+    "texture": "dots",
+    "imageShape": "16:9",
+    "imageHover": "zoom",
+    "icons": "line"
+   },
+   "motion": "subtle",
+   "typography": {
+    "headingFont": "Space Grotesk",
+    "bodyFont": "Work Sans",
+    "headingWeight": 600,
+    "headingTracking": -0.02,
+    "headingCase": "normal"
+   },
+   "button": {
+    "shape": "cut",
+    "fill": "gradient",
+    "size": "M",
+    "hover": "lift",
+    "case": "normal"
+   },
+   "productCardVariant": 6
+  }
+ },
+ {
+  "id": "vintage",
+  "defaults": {
+   "shape": {
+    "radius": 4,
+    "border": "regular",
+    "shadow": "long"
+   },
+   "layout": {
+    "density": "spacious",
+    "container": "standard",
+    "dividers": "line",
+    "grid": "masonry"
+   },
+   "surface": {
+    "texture": "paper",
+    "imageShape": "4:5",
+    "imageHover": "none",
+    "icons": "line"
+   },
+   "motion": "subtle",
+   "typography": {
+    "headingFont": "Cormorant Garamond",
+    "bodyFont": "Montserrat",
+    "headingWeight": 600,
+    "headingTracking": -0.02,
+    "headingCase": "normal"
+   },
+   "button": {
+    "shape": "rounded",
+    "fill": "outline",
+    "size": "M",
+    "hover": "lift",
+    "case": "normal"
+   },
+   "productCardVariant": 4
+  }
+ }
+]

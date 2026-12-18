@@ -1,0 +1,32 @@
+[
+ {
+  "id": "Card",
+  "label": "Card",
+  "online": true
+ },
+ {
+  "id": "Cash on delivery",
+  "label": "Cash on delivery",
+  "online": false
+ },
+ {
+  "id": "PayPal",
+  "label": "PayPal",
+  "online": true
+ },
+ {
+  "id": "Bank transfer",
+  "label": "Bank transfer",
+  "online": false
+ },
+ {
+  "id": "Apple Pay",
+  "label": "Apple Pay",
+  "online": true
+ },
+ {
+  "id": "D17",
+  "label": "D17",
+  "online": true
+ }
+]

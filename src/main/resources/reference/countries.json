@@ -1,0 +1,146 @@
+[
+ {
+  "name": "Tunisia",
+  "flag": "🇹🇳",
+  "code": "TN",
+  "defaultCurrency": "TND",
+  "defaultLanguage": "ar",
+  "phonePrefix": "+216"
+ },
+ {
+  "name": "France",
+  "flag": "🇫🇷",
+  "code": "FR",
+  "defaultCurrency": "EUR",
+  "defaultLanguage": "fr",
+  "phonePrefix": "+33"
+ },
+ {
+  "name": "Morocco",
+  "flag": "🇲🇦",
+  "code": "MA",
+  "defaultCurrency": "MAD",
+  "defaultLanguage": "fr",
+  "phonePrefix": "+212"
+ },
+ {
+  "name": "Algeria",
+  "flag": "🇩🇿",
+  "code": "DZ",
+  "defaultCurrency": "DZD",
+  "defaultLanguage": "fr",
+  "phonePrefix": "+213"
+ },
+ {
+  "name": "United Arab Emirates",
+  "flag": "🇦🇪",
+  "code": "AE",
+  "defaultCurrency": "AED",
+  "defaultLanguage": "en",
+  "phonePrefix": "+971"
+ },
+ {
+  "name": "Saudi Arabia",
+  "flag": "🇸🇦",
+  "code": "SA",
+  "defaultCurrency": "SAR",
+  "defaultLanguage": "ar",
+  "phonePrefix": "+966"
+ },
+ {
+  "name": "United States",
+  "flag": "🇺🇸",
+  "code": "US",
+  "defaultCurrency": "USD",
+  "defaultLanguage": "en",
+  "phonePrefix": "+1"
+ },
+ {
+  "name": "Germany",
+  "flag": "🇩🇪",
+  "code": "DE",
+  "defaultCurrency": "EUR",
+  "defaultLanguage": "en",
+  "phonePrefix": "+49"
+ },
+ {
+  "name": "Italy",
+  "flag": "🇮🇹",
+  "code": "IT",
+  "defaultCurrency": "EUR",
+  "defaultLanguage": "en",
+  "phonePrefix": "+39"
+ },
+ {
+  "name": "Spain",
+  "flag": "🇪🇸",
+  "code": "ES",
+  "defaultCurrency": "EUR",
+  "defaultLanguage": "en",
+  "phonePrefix": "+34"
+ },
+ {
+  "name": "Belgium",
+  "flag": "🇧🇪",
+  "code": "BE",
+  "defaultCurrency": "EUR",
+  "defaultLanguage": "fr",
+  "phonePrefix": "+32"
+ },
+ {
+  "name": "Canada",
+  "flag": "🇨🇦",
+  "code": "CA",
+  "defaultCurrency": "USD",
+  "defaultLanguage": "en",
+  "phonePrefix": "+1"
+ },
+ {
+  "name": "United Kingdom",
+  "flag": "🇬🇧",
+  "code": "GB",
+  "defaultCurrency": "USD",
+  "defaultLanguage": "en",
+  "phonePrefix": "+44"
+ },
+ {
+  "name": "Egypt",
+  "flag": "🇪🇬",
+  "code": "EG",
+  "defaultCurrency": "USD",
+  "defaultLanguage": "ar",
+  "phonePrefix": "+20"
+ },
+ {
+  "name": "Qatar",
+  "flag": "🇶🇦",
+  "code": "QA",
+  "defaultCurrency": "AED",
+  "defaultLanguage": "ar",
+  "phonePrefix": "+974"
+ },
+ {
+  "name": "Kuwait",
+  "flag": "🇰🇼",
+  "code": "KW",
+  "defaultCurrency": "SAR",
+  "defaultLanguage": "ar",
+  "phonePrefix": "+965"
+ },
+ {
+  "name": "Lebanon",
+  "flag": "🇱🇧",
+  "code": "LB",
+  "defaultCurrency": "USD",
+  "defaultLanguage": "ar",
+  "phonePrefix": "+961"
+ },
+ {
+  "name": "Senegal",
+  "flag": "🇸🇳",
+  "code": "SN",
+  "defaultCurrency": "EUR",
+  "defaultLanguage": "fr",
+  "phonePrefix": "+221"
+ }
+]

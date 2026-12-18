@@ -1,0 +1,224 @@
+{
+ "headers": [
+  "header-1",
+  "header-2",
+  "header-3",
+  "header-4",
+  "header-5"
+ ],
+ "heroes": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "productCardVariants": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8
+ ],
+ "grids": [
+  "uniform",
+  "masonry",
+  "featured",
+  "carousel"
+ ],
+ "categoryStyles": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "button": {
+  "shape": [
+   "rect",
+   "rounded",
+   "pill",
+   "cut"
+  ],
+  "fill": [
+   "solid",
+   "outline",
+   "ghost",
+   "gradient",
+   "underline",
+   "offset3d"
+  ],
+  "size": [
+   "S",
+   "M",
+   "L"
+  ],
+  "hover": [
+   "lift",
+   "slide",
+   "glow",
+   "invert",
+   "none"
+  ],
+  "case": [
+   "normal",
+   "upper"
+  ]
+ },
+ "footers": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "cartStyles": [
+  "drawer",
+  "modal",
+  "page"
+ ],
+ "textures": [
+  "flat",
+  "grain",
+  "paper",
+  "mesh",
+  "dots"
+ ],
+ "imageShapes": [
+  "square",
+  "4:5",
+  "3:4",
+  "16:9",
+  "circle",
+  "arch",
+  "blob"
+ ],
+ "imageHovers": [
+  "none",
+  "zoom",
+  "swap",
+  "tilt",
+  "border"
+ ],
+ "dividers": [
+  "none",
+  "line",
+  "wave",
+  "slant",
+  "zigzag",
+  "curve"
+ ],
+ "shadows": [
+  "none",
+  "soft",
+  "offset",
+  "long",
+  "glow",
+  "neumorphic"
+ ],
+ "borders": [
+  "none",
+  "hairline",
+  "regular",
+  "thick",
+  "double"
+ ],
+ "icons": [
+  "line",
+  "solid",
+  "duotone"
+ ],
+ "promoVariants": [
+  1,
+  2,
+  3
+ ],
+ "storyVariants": [
+  1,
+  2,
+  3
+ ],
+ "testimonialsVariants": [
+  1,
+  2,
+  3
+ ],
+ "uspsVariants": [
+  1,
+  2,
+  3
+ ],
+ "inputs": [
+  "underline",
+  "outlined",
+  "filled",
+  "floating"
+ ],
+ "badges": [
+  "rounded",
+  "square",
+  "ribbon",
+  "outlined"
+ ],
+ "motion": [
+  "none",
+  "subtle",
+  "expressive"
+ ],
+ "density": [
+  "compact",
+  "comfortable",
+  "spacious",
+  "airy"
+ ],
+ "container": [
+  "narrow",
+  "standard",
+  "wide",
+  "full"
+ ],
+ "darkMode": [
+  "light",
+  "dark",
+  "both"
+ ],
+ "headingWeights": [
+  400,
+  500,
+  600,
+  700,
+  800,
+  900
+ ],
+ "headingCase": [
+  "normal",
+  "uppercase",
+  "smallcaps"
+ ],
+ "scale": [
+  "compact",
+  "balanced",
+  "airy"
+ ],
+ "baseSizes": [
+  14,
+  15,
+  16,
+  17
+ ],
+ "pricePositions": [
+  "below",
+  "overlay",
+  "beside"
+ ],
+ "radius": {
+  "min": 0,
+  "max": 40
+ },
+ "lineHeight": {
+  "min": 1.2,
+  "max": 1.9
+ }
+}

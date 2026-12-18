@@ -1,0 +1,44 @@
+[
+ {
+  "id": "GoDaddy",
+  "name": "GoDaddy",
+  "autoConnect": true,
+  "dnsHelpUrl": "https://www.godaddy.com/help/manage-dns-records-680"
+ },
+ {
+  "id": "Namecheap",
+  "name": "Namecheap",
+  "autoConnect": true,
+  "dnsHelpUrl": "https://www.namecheap.com/support/knowledgebase/article.aspx/319/2237/how-can-i-set-up-an-a-address-record-for-my-domain/"
+ },
+ {
+  "id": "OVH",
+  "name": "OVH",
+  "autoConnect": true,
+  "dnsHelpUrl": "https://help.ovhcloud.com/csm/en-dns-edit-dns-zone"
+ },
+ {
+  "id": "Cloudflare",
+  "name": "Cloudflare",
+  "autoConnect": true,
+  "dnsHelpUrl": "https://developers.cloudflare.com/dns/manage-dns-records/how-to/create-dns-records/"
+ },
+ {
+  "id": "Hostinger",
+  "name": "Hostinger",
+  "autoConnect": false,
+  "dnsHelpUrl": "https://support.hostinger.com/en/articles/1583227-how-to-manage-dns-records"
+ },
+ {
+  "id": "Google Domains",
+  "name": "Google Domains",
+  "autoConnect": true,
+  "dnsHelpUrl": "https://support.google.com/domains/answer/3290350"
+ },
+ {
+  "id": "Other",
+  "name": "Other",
+  "autoConnect": false,
+  "dnsHelpUrl": null
+ }
+]

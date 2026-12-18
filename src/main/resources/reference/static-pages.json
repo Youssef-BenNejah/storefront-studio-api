@@ -1,0 +1,58 @@
+[
+ {
+  "id": "about",
+  "templates": {
+   "en": "Default about page. Replace this text with your own content.",
+   "fr": "Page about par défaut. Remplacez ce texte par votre propre contenu.",
+   "ar": "صفحة about الافتراضية. استبدل هذا النص بمحتواك الخاص."
+  }
+ },
+ {
+  "id": "contact",
+  "templates": {
+   "en": "Default contact page. Replace this text with your own content.",
+   "fr": "Page contact par défaut. Remplacez ce texte par votre propre contenu.",
+   "ar": "صفحة contact الافتراضية. استبدل هذا النص بمحتواك الخاص."
+  }
+ },
+ {
+  "id": "shipping",
+  "templates": {
+   "en": "Default shipping page. Replace this text with your own content.",
+   "fr": "Page shipping par défaut. Remplacez ce texte par votre propre contenu.",
+   "ar": "صفحة shipping الافتراضية. استبدل هذا النص بمحتواك الخاص."
+  }
+ },
+ {
+  "id": "returns",
+  "templates": {
+   "en": "Default returns page. Replace this text with your own content.",
+   "fr": "Page returns par défaut. Remplacez ce texte par votre propre contenu.",
+   "ar": "صفحة returns الافتراضية. استبدل هذا النص بمحتواك الخاص."
+  }
+ },
+ {
+  "id": "privacy",
+  "templates": {
+   "en": "Default privacy page. Replace this text with your own content.",
+   "fr": "Page privacy par défaut. Remplacez ce texte par votre propre contenu.",
+   "ar": "صفحة privacy الافتراضية. استبدل هذا النص بمحتواك الخاص."
+  }
+ },
+ {
+  "id": "terms",
+  "templates": {
+   "en": "Default terms page. Replace this text with your own content.",
+   "fr": "Page terms par défaut. Remplacez ce texte par votre propre contenu.",
+   "ar": "صفحة terms الافتراضية. استبدل هذا النص بمحتواك الخاص."
+  }
+ },
+ {
+  "id": "faq",
+  "templates": {
+   "en": "Default faq page. Replace this text with your own content.",
+   "fr": "Page faq par défaut. Remplacez ce texte par votre propre contenu.",
+   "ar": "صفحة faq الافتراضية. استبدل هذا النص بمحتواك الخاص."
+  }
+ }
+]
