@@ -12,6 +12,8 @@ import com.attia.advanced_auth_api.document.RefreshTokenDocument;
 import com.attia.advanced_auth_api.document.UserDocument;
 import com.attia.advanced_auth_api.draft.WizardDraftDocument;
 import com.attia.advanced_auth_api.media.MediaAssetDocument;
+import com.attia.advanced_auth_api.notification.NotificationDocument;
+import com.attia.advanced_auth_api.order.OrderDocument;
 import com.attia.advanced_auth_api.store.IdempotencyRecord;
 import com.attia.advanced_auth_api.store.StoreDesignDocument;
 import com.attia.advanced_auth_api.store.StoreDocument;
@@ -124,6 +126,37 @@ public class MongoIndexInitializer {
 		movements.createIndex(new Index().on("storeId", Sort.Direction.ASC).on("productId", Sort.Direction.ASC)
 				.on("at", Sort.Direction.DESC).named("stock_movements_store_product_at"));
 
+		IndexOperations orders = mongoTemplate.indexOps(OrderDocument.class);
+		orders.createIndex(new Index().on("storeId", Sort.Direction.ASC).on("number", Sort.Direction.ASC).unique()
+				.named("orders_store_number_unique"));
+		orders.createIndex(new Index().on("storeId", Sort.Direction.ASC).on("placedAt", Sort.Direction.DESC)
+				.named("orders_store_placed"));
+		orders.createIndex(new Index().on("storeId", Sort.Direction.ASC).on("status", Sort.Direction.ASC)
+				.on("placedAt", Sort.Direction.DESC).named("orders_store_status_placed"));
+		orders.createIndex(new Index().on("storeId", Sort.Direction.ASC).on("customerId", Sort.Direction.ASC)
+				.named("orders_store_customer"));
+
+		IndexOperations notifications = mongoTemplate.indexOps(NotificationDocument.class);
+		notifications.createIndex(new Index().on("storeId", Sort.Direction.ASC).on("createdAt", Sort.Direction.DESC)
+				.named("notifications_store_created"));
+
+		storeDesigns.createIndex(new Index().on("storeId", Sort.Direction.ASC).unique()
+				.partial(org.springframework.data.mongodb.core.index.PartialIndexFilter.of(
+						org.springframework.data.mongodb.core.query.Criteria.where("state").is("draft")))
+				.named("store_designs_one_draft_per_store"));
+
+		IndexOperations invitations = mongoTemplate.indexOps(
+				com.attia.advanced_auth_api.team.StoreInvitationDocument.class);
+		invitations.createIndex(new Index().on("storeId", Sort.Direction.ASC).on("email", Sort.Direction.ASC)
+				.unique().named("store_invitations_store_email_unique"));
+		invitations.createIndex(new Index().on("tokenHash", Sort.Direction.ASC).unique()
+				.named("store_invitations_token_unique"));
+		invitations.createIndex(new Index().on("email", Sort.Direction.ASC).named("store_invitations_email"));
+
+		IndexOperations audit = mongoTemplate.indexOps(com.attia.advanced_auth_api.document.AuditLogDocument.class);
+		audit.createIndex(new Index().on("storeId", Sort.Direction.ASC).on("createdAt", Sort.Direction.DESC)
+				.sparse().named("audit_logs_store_created"));
+
 		IndexOperations drafts = mongoTemplate.indexOps(WizardDraftDocument.class);
 		drafts.createIndex(new Index().on("userId", Sort.Direction.ASC).unique().named("wizard_drafts_user_unique"));
 
@@ -132,5 +165,77 @@ public class MongoIndexInitializer {
 				.on("key", Sort.Direction.ASC).unique().named("idempotency_user_scope_key_unique"));
 		idempotency.createIndex(new Index().on("createdAt", Sort.Direction.ASC)
 				.expire(86400L, TimeUnit.SECONDS).named("idempotency_ttl_24h"));
+		phase6Indexes();
+	}
+
+	private static Index asc(String name, String... fields) {
+		Index index = new Index().named(name);
+		for (String field : fields) {
+			index.on(field, Sort.Direction.ASC);
+		}
+		return index;
+	}
+
+	private static Index ttl(String name, String field, long seconds) {
+		return new Index().on(field, Sort.Direction.ASC).expire(seconds, TimeUnit.SECONDS).named(name);
+	}
+
+	/** Phase 6: shoppers, carts, wishlists, engagement, analytics, webhooks and super-admin collections. */
+	private void phase6Indexes() {
+		var partialShopper = org.springframework.data.mongodb.core.index.PartialIndexFilter.of(
+				org.springframework.data.mongodb.core.query.Criteria.where("shopperId").exists(true));
+		var partialToken = org.springframework.data.mongodb.core.index.PartialIndexFilter.of(
+				org.springframework.data.mongodb.core.query.Criteria.where("tokenHash").exists(true));
+
+		mongoTemplate.indexOps("shoppers").createIndex(asc("shoppers_store_email_unique", "storeId", "email")
+				.unique());
+		mongoTemplate.indexOps("shoppers").createIndex(asc("shoppers_customer", "storeId", "customerId"));
+		mongoTemplate.indexOps("shopper_refresh_tokens").createIndex(asc("shopper_refresh_hash_unique", "tokenHash")
+				.unique());
+		mongoTemplate.indexOps("shopper_refresh_tokens").createIndex(ttl("shopper_refresh_ttl", "expiresAt", 0));
+		mongoTemplate.indexOps("shopper_refresh_tokens").createIndex(asc("shopper_refresh_family", "shopperId",
+				"family"));
+		mongoTemplate.indexOps("shopper_resets").createIndex(asc("shopper_reset_hash_unique", "tokenHash").unique());
+		mongoTemplate.indexOps("shopper_resets").createIndex(ttl("shopper_reset_ttl", "expiresAt", 0));
+
+		mongoTemplate.indexOps("carts").createIndex(ttl("carts_ttl", "expiresAt", 0));
+		mongoTemplate.indexOps("carts").createIndex(asc("carts_store_shopper_unique", "storeId", "shopperId").unique()
+				.partial(partialShopper));
+		mongoTemplate.indexOps("carts").createIndex(asc("carts_store_token", "storeId", "tokenHash")
+				.partial(partialToken));
+		mongoTemplate.indexOps("wishlists").createIndex(ttl("wishlists_ttl", "expiresAt", 0));
+		mongoTemplate.indexOps("wishlists").createIndex(asc("wishlists_store_shopper_unique", "storeId", "shopperId")
+				.unique().partial(partialShopper));
+		mongoTemplate.indexOps("wishlists").createIndex(asc("wishlists_store_token", "storeId", "tokenHash")
+				.partial(partialToken));
+
+		mongoTemplate.indexOps("share_links").createIndex(asc("share_links_code_unique", "storeId", "code").unique());
+		mongoTemplate.indexOps("share_links").createIndex(asc("share_links_product_unique", "storeId", "productId")
+				.unique());
+		mongoTemplate.indexOps("reviews").createIndex(asc("reviews_store_product_status", "storeId", "productId",
+				"status"));
+		mongoTemplate.indexOps("reviews").createIndex(asc("reviews_store_status", "storeId", "status", "createdAt"));
+		mongoTemplate.indexOps("newsletter_subscribers").createIndex(asc("newsletter_store_email_unique", "storeId",
+				"email").unique());
+		mongoTemplate.indexOps("contact_messages").createIndex(asc("contact_store_created", "storeId", "createdAt"));
+		mongoTemplate.indexOps("stock_alerts").createIndex(asc("stock_alerts_unique", "storeId", "productId",
+				"email").unique());
+		mongoTemplate.indexOps("stock_alerts").createIndex(asc("stock_alerts_pending", "notifiedAt", "productId"));
+
+		mongoTemplate.indexOps("analytics_events").createIndex(asc("analytics_events_store_at", "storeId", "at"));
+		mongoTemplate.indexOps("analytics_events").createIndex(ttl("analytics_events_ttl", "at", 400L * 86400));
+		mongoTemplate.indexOps("analytics_daily").createIndex(asc("analytics_daily_unique", "storeId", "date")
+				.unique());
+
+		mongoTemplate.indexOps("webhook_endpoints").createIndex(asc("webhook_endpoints_store", "storeId"));
+		mongoTemplate.indexOps("webhook_deliveries").createIndex(asc("webhook_deliveries_due", "state",
+				"nextAttemptAt"));
+		mongoTemplate.indexOps("webhook_deliveries").createIndex(asc("webhook_deliveries_endpoint", "endpointId",
+				"createdAt"));
+		mongoTemplate.indexOps("webhook_inbox").createIndex(asc("webhook_inbox_unique", "provider", "eventId")
+				.unique());
+
+		mongoTemplate.indexOps("reference_overrides").createIndex(asc("reference_overrides_unique", "list", "itemId")
+				.unique());
 	}
 }

@@ -4,7 +4,9 @@ import com.attia.advanced_auth_api.dto.ApiResponse;
 import com.attia.advanced_auth_api.exception.ApiException;
 import com.attia.advanced_auth_api.exception.ErrorCode;
 import com.attia.advanced_auth_api.exception.FieldIssue;
+import com.attia.advanced_auth_api.store.StoreAccessService;
 import com.attia.advanced_auth_api.store.StoreDtos.OtherDesign;
+import com.attia.advanced_auth_api.store.StoreRole;
 import com.attia.advanced_auth_api.store.StoreService;
 import com.attia.advanced_auth_api.util.AuthenticatedUser;
 import java.util.ArrayList;
@@ -28,9 +30,13 @@ public class DesignController {
 	private final UniquenessEngine uniqueness;
 	private final DesignValidator validator;
 	private final StoreService storeService;
+	private final DesignAdminService designAdmin;
+	private final StoreAccessService access;
 
 	public DesignController(SurpriseEngine surprise, UniquenessEngine uniqueness, DesignValidator validator,
-			StoreService storeService) {
+			StoreService storeService, DesignAdminService designAdmin, StoreAccessService access) {
+		this.designAdmin = designAdmin;
+		this.access = access;
 		this.surprise = surprise;
 		this.uniqueness = uniqueness;
 		this.validator = validator;
@@ -137,6 +143,38 @@ public class DesignController {
 		return ResponseEntity.ok(ApiResponse.success("OK", new UniquenessResponse(comparison.score(),
 				comparison.breakdown(), new MostSimilar(closest.storeId(), closest.name(),
 						100 - comparison.score()), warnings)));
+	}
+
+	public record ValidateResponse(boolean valid, List<FieldIssue> errors, List<FieldIssue> warnings) {
+	}
+
+	/** E-05: the full {@code DesignConfig} schema check; never throws for a bad design, it reports. */
+	@PostMapping("/validate")
+	public ResponseEntity<ApiResponse<ValidateResponse>> validate(@RequestBody DesignConfig design) {
+		DesignValidator.Result result = validator.validate(design);
+		List<FieldIssue> errors = new ArrayList<>(result.errors());
+		if (design != null && design.getPalette() != null) {
+			errors.addAll(validator.contrastFailures(design.getPalette()));
+		}
+		return ResponseEntity.ok(ApiResponse.success("OK", new ValidateResponse(errors.isEmpty(), errors,
+				result.warnings())));
+	}
+
+	@Data
+	public static class PreviewTokenRequest {
+		private String storeId;
+		private String designId;
+		private Integer version;
+	}
+
+	/** E-07: a signed, one-hour link for the public storefront to render an unpublished design. */
+	@PostMapping("/preview-token")
+	public ResponseEntity<ApiResponse<DesignAdminService.PreviewToken>> previewToken(
+			@RequestBody PreviewTokenRequest request, Authentication authentication) {
+		AuthenticatedUser user = (AuthenticatedUser) authentication.getPrincipal();
+		var granted = access.require(request.getStoreId(), user.getId(), StoreRole.MANAGER);
+		return ResponseEntity.ok(ApiResponse.success("OK", designAdmin.previewToken(granted.store(),
+				request.getVersion(), request.getDesignId())));
 	}
 
 	@Data

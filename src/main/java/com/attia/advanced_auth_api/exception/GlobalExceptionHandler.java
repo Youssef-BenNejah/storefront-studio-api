@@ -35,12 +35,14 @@ public class GlobalExceptionHandler {
 		String code = ErrorCode.forStatus(status);
 		Long retryAfter = null;
 		List<FieldIssue> errors = null;
+		Map<String, Object> extra = Map.of();
 		if (ex instanceof ApiException api) {
 			code = api.getCode();
 			retryAfter = api.getRetryAfterSeconds();
 			errors = api.getErrors();
+			extra = api.getExtra();
 		}
-		return respond(ex.getStatusCode(), code, detail, request, errors, retryAfter);
+		return respond(ex.getStatusCode(), code, detail, request, errors, retryAfter, extra);
 	}
 
 	@ExceptionHandler(MethodArgumentNotValidException.class)
@@ -116,6 +118,11 @@ public class GlobalExceptionHandler {
 
 	private ResponseEntity<ProblemDetail> respond(HttpStatusCode status, String code, String detail,
 			HttpServletRequest request, List<FieldIssue> errors, Long retryAfter) {
+		return respond(status, code, detail, request, errors, retryAfter, Map.of());
+	}
+
+	private ResponseEntity<ProblemDetail> respond(HttpStatusCode status, String code, String detail,
+			HttpServletRequest request, List<FieldIssue> errors, Long retryAfter, Map<String, Object> extra) {
 		Map<String, Object> body = ProblemSupport.body(status.value(), code, detail, request.getRequestURI(), errors);
 		ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, detail);
 		problem.setTitle((String) body.get("title"));
@@ -126,6 +133,7 @@ public class GlobalExceptionHandler {
 		if (body.containsKey("requestId")) {
 			problem.setProperty("requestId", body.get("requestId"));
 		}
+		extra.forEach(problem::setProperty);
 		ResponseEntity.BodyBuilder builder = ResponseEntity.status(status);
 		if (retryAfter != null) {
 			builder.header("Retry-After", String.valueOf(retryAfter));

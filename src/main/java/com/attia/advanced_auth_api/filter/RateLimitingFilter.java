@@ -22,6 +22,8 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -32,7 +34,35 @@ public class RateLimitingFilter extends OncePerRequestFilter {
 	static final List<RateLimitRule> RULES = List.of(
 			new RateLimitRule("login", "/api/v1/auth/login", 5, Duration.ofMinutes(1), false),
 			new RateLimitRule("register", "/api/v1/auth/register", 5, Duration.ofHours(1), false),
-			new RateLimitRule("forgot", "/api/v1/auth/forgot-password", 3, Duration.ofHours(1), true));
+			new RateLimitRule("forgot", "/api/v1/auth/forgot-password", 3, Duration.ofHours(1), true),
+			new RateLimitRule("login-2fa", "/api/v1/auth/login/2fa", 10, Duration.ofMinutes(1), false),
+			new RateLimitRule("2fa-enable", "/api/v1/auth/2fa/enable", 10, Duration.ofMinutes(1), false),
+			new RateLimitRule("2fa-disable", "/api/v1/auth/2fa/disable", 10, Duration.ofMinutes(1), false));
+	/** T-30: 10 orders per 10 minutes per client IP and store. */
+	static final RateLimitRule PLACE_ORDER = new RateLimitRule("place-order", "/api/v1/public/stores/{key}/orders", 10,
+			Duration.ofMinutes(10), false);
+	private static final Pattern PLACE_ORDER_PATH = Pattern.compile("^/api/v1/public/stores/([^/]+)/orders$");
+	/** Phase 6: the per-store public routes. The bucket key is the client IP, the store and (where set) the e-mail. */
+	private record StoreRule(Pattern path, RateLimitRule rule) {
+	}
+
+	private static StoreRule store(String name, String suffix, int capacity, Duration window, boolean byEmail) {
+		return new StoreRule(Pattern.compile("^/api/v1/public/stores/([^/]+)" + suffix + "$"),
+				new RateLimitRule(name, "/api/v1/public/stores/{key}" + suffix, capacity, window, byEmail));
+	}
+
+	/** BACKEND-API.md 9.1 for shoppers and engagement (T-52 sets the contact form at 3 per 10 minutes). */
+	private static final List<StoreRule> STORE_RULES = List.of(
+			store("shopper-login", "/account/login", 5, Duration.ofMinutes(1), true),
+			store("shopper-register", "/account/register", 5, Duration.ofHours(1), false),
+			store("shopper-forgot", "/account/forgot-password", 3, Duration.ofHours(1), true),
+			store("shopper-reset", "/account/reset-password", 10, Duration.ofHours(1), false),
+			store("newsletter", "/newsletter", 5, Duration.ofMinutes(10), false),
+			store("contact", "/contact", 3, Duration.ofMinutes(10), false),
+			store("events", "/events", 120, Duration.ofMinutes(1), false),
+			store("review", "/products/[^/]+/reviews", 5, Duration.ofMinutes(10), false),
+			store("stock-alert", "/products/[^/]+/stock-alerts", 5, Duration.ofMinutes(10), false),
+			store("share", "/products/[^/]+/share", 20, Duration.ofMinutes(10), false));
 	private static final int MAX_BODY_BYTES = 16 * 1024;
 
 	private final RateLimitService rateLimitService;
@@ -53,6 +83,17 @@ public class RateLimitingFilter extends OncePerRequestFilter {
 		RateLimitRule rule = findRule(request).orElseThrow();
 		HttpServletRequest effective = request;
 		String subject = resolveClientIp(request);
+		if (rule == PLACE_ORDER) {
+			Matcher m = PLACE_ORDER_PATH.matcher(request.getRequestURI());
+			subject = subject + "|" + (m.matches() ? m.group(1).toLowerCase() : "");
+		} else {
+			for (StoreRule candidate : STORE_RULES) {
+				Matcher m = candidate.path().matcher(request.getRequestURI());
+				if (candidate.rule() == rule && m.matches()) {
+					subject = subject + "|" + m.group(1).toLowerCase();
+				}
+			}
+		}
 		if (rule.byEmail()) {
 			CachedBodyRequest cached = new CachedBodyRequest(request);
 			subject = subject + "|" + extractEmail(cached.body());
@@ -71,6 +112,14 @@ public class RateLimitingFilter extends OncePerRequestFilter {
 			return Optional.empty();
 		}
 		String path = request.getRequestURI();
+		if (PLACE_ORDER_PATH.matcher(path).matches()) {
+			return Optional.of(PLACE_ORDER);
+		}
+		for (StoreRule candidate : STORE_RULES) {
+			if (candidate.path().matcher(path).matches()) {
+				return Optional.of(candidate.rule());
+			}
+		}
 		return RULES.stream().filter(rule -> rule.path().equals(path)).findFirst();
 	}
 

@@ -40,6 +40,48 @@ public class LoggingMailService implements MailService {
 		keep(new SentMail(to, "email-verification", link));
 	}
 
+	@Override
+	public void sendTeamInvitation(String to, String storeName, String role, String link) {
+		log.info("[MAIL] team invitation for {} to {} as {}: {}", to, storeName, role, link);
+		keep(new SentMail(to, "team-invitation", link));
+	}
+
+	@Override
+	public void sendOrderMail(String to, String subject, String body) {
+		log.info("[MAIL] order mail for {}: {}", to, subject);
+		keep(new SentMail(to, "order", subject + " | " + body));
+	}
+
+	@Override
+	public void sendStoreAccess(String to, String storeName, String storeUrl, String adminUrl) {
+		log.info("[MAIL] store access for {}: {} (admin {})", to, storeName, adminUrl);
+		keep(new SentMail(to, "store-access", adminUrl));
+	}
+
+	@Override
+	public void sendShopperPasswordReset(String to, String storeName, String link) {
+		log.info("[MAIL] shopper password reset for {} at {}: {}", to, storeName, link);
+		keep(new SentMail(to, "shopper-password-reset", link));
+	}
+
+	@Override
+	public void sendNewsletterConfirmation(String to, String storeName, String link) {
+		log.info("[MAIL] newsletter confirmation for {} at {}: {}", to, storeName, link);
+		keep(new SentMail(to, "newsletter-confirmation", link));
+	}
+
+	@Override
+	public void sendContactMessage(String to, String storeName, String fromName, String fromEmail, String message) {
+		log.info("[MAIL] contact message for {} at {} from {}", to, storeName, fromEmail);
+		keep(new SentMail(to, "contact", fromName + " <" + fromEmail + ">: " + message));
+	}
+
+	@Override
+	public void sendStockAlert(String to, String storeName, String productTitle, String link) {
+		log.info("[MAIL] stock alert for {} at {}: {}", to, storeName, productTitle);
+		keep(new SentMail(to, "stock-alert", link));
+	}
+
 	public Optional<SentMail> latest(String to, String kind) {
 		synchronized (outbox) {
 			for (int i = outbox.size() - 1; i >= 0; i--) {

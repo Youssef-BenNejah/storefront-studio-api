@@ -54,6 +54,7 @@ public class StoreController {
 	@PostMapping
 	public ResponseEntity<ApiResponse<CreateStoreResult>> create(
 			@RequestHeader(name = "Idempotency-Key", required = false) String idempotencyKey,
+			@RequestHeader(name = "X-Provisioning-Mode", required = false) String provisioningMode,
 			@RequestBody CreateStoreRequest request,
 			Authentication authentication,
 			HttpServletRequest http) {
@@ -68,7 +69,7 @@ public class StoreController {
 					"Too many stores created, try again later", wait.getAsLong());
 		}
 		StoreService.Created created = storeService.create(user.getId(), request, idempotencyKey.trim(),
-				clientIp(http), http.getHeader(HttpHeaders.USER_AGENT));
+				clientIp(http), http.getHeader(HttpHeaders.USER_AGENT), "instant".equalsIgnoreCase(provisioningMode));
 		ResponseEntity.BodyBuilder response = ResponseEntity.status(HttpStatus.ACCEPTED);
 		if (created.replayed()) {
 			response.header("Idempotent-Replayed", "true");

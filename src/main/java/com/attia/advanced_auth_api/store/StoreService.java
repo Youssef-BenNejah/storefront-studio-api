@@ -1,5 +1,9 @@
 package com.attia.advanced_auth_api.store;
 
+import com.attia.advanced_auth_api.config.AppProperties;
+import com.attia.advanced_auth_api.domain.DomainService;
+import com.attia.advanced_auth_api.provisioning.ProvisioningService;
+import com.attia.advanced_auth_api.util.PasswordRules;
 import com.attia.advanced_auth_api.catalog.CatalogSeeder;
 import com.attia.advanced_auth_api.catalog.CategoryDocument;
 import com.attia.advanced_auth_api.catalog.CategoryRepository;
@@ -98,6 +102,8 @@ public class StoreService {
 	private final UserRepository users;
 	private final PasswordEncoder passwordEncoder;
 	private final MongoTemplate mongo;
+	private final ProvisioningService provisioning;
+	private final AppProperties app;
 	private final ObjectMapper mapper = new ObjectMapper();
 
 	public StoreService(StoreRepository stores, StoreMemberRepository members, StoreDesignRepository designs,
@@ -105,7 +111,7 @@ public class StoreService {
 			IdempotencyRepository idempotency, StoreAccessService access, DomainValidator domainValidator,
 			DesignValidator designValidator, UniquenessEngine uniqueness, CatalogSeeder seeder,
 			ReferenceData reference, AuditService audit, UserRepository users, PasswordEncoder passwordEncoder,
-			MongoTemplate mongo) {
+			MongoTemplate mongo, ProvisioningService provisioning, AppProperties app) {
 		this.stores = stores;
 		this.members = members;
 		this.designs = designs;
@@ -123,6 +129,8 @@ public class StoreService {
 		this.users = users;
 		this.passwordEncoder = passwordEncoder;
 		this.mongo = mongo;
+		this.provisioning = provisioning;
+		this.app = app;
 	}
 
 	/** Outcome of a create call; {@code replayed} is true when an Idempotency-Key matched an earlier request. */
@@ -132,7 +140,7 @@ public class StoreService {
 	// ------------------------------------------------------------------ F-01 create
 
 	public Created create(String userId, CreateStoreRequest request, String idempotencyKey, String ip,
-			String userAgent) {
+			String userAgent, boolean instantRequested) {
 		if (request == null) {
 			throw new ApiException(HttpStatus.BAD_REQUEST, ErrorCode.BAD_REQUEST, "Request body is required");
 		}
@@ -144,7 +152,11 @@ public class StoreService {
 				return replay(previous.get(), requestHash);
 			}
 		}
-		StoreDocument store = createStore(userId, request, ip, userAgent, true);
+		// X-Provisioning-Mode: instant (demo features only) keeps the pre-phase-5 "live at once" behaviour
+		boolean instant = instantRequested && app.isDemoFeatures();
+		StoreDocument store = createStore(userId, request, ip, userAgent, true,
+				instant ? StoreDocument.LIVE : StoreDocument.PROVISIONING);
+		provisioning.start(store, userId, adminOptions(request.getAdmin()), instant, ip, userAgent);
 		if (idempotencyKey != null) {
 			try {
 				idempotency.save(IdempotencyRecord.builder().userId(userId).key(idempotencyKey)
@@ -168,7 +180,8 @@ public class StoreService {
 	}
 
 	private CreateStoreResult toCreateResult(StoreDocument store) {
-		return new CreateStoreResult(new CreatedStore(store.getId(), store.getSlug(), store.getStatus()), null);
+		String jobId = store.getProvisioning() == null ? null : store.getProvisioning().getJobId();
+		return new CreateStoreResult(new CreatedStore(store.getId(), store.getSlug(), store.getStatus()), jobId);
 	}
 
 	/**
@@ -177,6 +190,11 @@ public class StoreService {
 	 */
 	public StoreDocument createStore(String userId, CreateStoreRequest request, String ip, String userAgent,
 			boolean checkContrast) {
+		return createStore(userId, request, ip, userAgent, checkContrast, StoreDocument.LIVE);
+	}
+
+	private StoreDocument createStore(String userId, CreateStoreRequest request, String ip, String userAgent,
+			boolean checkContrast, String initialStatus) {
 		List<FieldIssue> errors = new ArrayList<>();
 		if (request.getIdentity() == null) {
 			errors.add(new FieldIssue("identity", "is required"));
@@ -198,6 +216,7 @@ public class StoreService {
 		StoreDocument.Settings settings = buildSettings(request.getSettings(), identity.getEmail(), errors);
 		List<DiscountDocument> discountDocs = buildDiscounts(request.getSettings(), errors);
 		errors.addAll(designValidator.validate(request.getDesign()).errors());
+		validateAdmin(request.getAdmin(), errors);
 		if (!errors.isEmpty()) {
 			throw validation(errors);
 		}
@@ -221,10 +240,10 @@ public class StoreService {
 		StoreDocument store = StoreDocument.builder()
 				.ownerId(userId)
 				.createdBy(userId)
-				.status(StoreDocument.LIVE)
+				.status(initialStatus)
 				.identity(identity)
 				.domain(new StoreDocument.Domain(domain.name(), domain.mode(), domain.registrar(), "pending",
-						"pending", null, null, null))
+						"pending", null, null, DomainService.newToken()))
 				.domainKey(domain.name())
 				.settings(settings)
 				.publishedDesignVersion(1)
@@ -299,6 +318,41 @@ public class StoreService {
 			productDocs.get(i).setCategoryId(savedCategories.get(generated.productCategoryIndex().get(i)).getId());
 		}
 		products.saveAll(productDocs);
+	}
+
+	private static final Set<String> ADMIN_MODES = Set.of("generate", "own");
+
+	private void validateAdmin(StoreDtos.AdminInput admin, List<FieldIssue> errors) {
+		if (admin == null) {
+			return;
+		}
+		if (admin.getEmail() != null && !admin.getEmail().isBlank() && !EMAIL.matcher(admin.getEmail().trim())
+				.matches()) {
+			errors.add(new FieldIssue("admin.email", "must be a valid email address"));
+		}
+		if (admin.getPasswordMode() != null && !ADMIN_MODES.contains(admin.getPasswordMode())) {
+			errors.add(new FieldIssue("admin.passwordMode", "must be generate or own"));
+		}
+		if ("own".equals(admin.getPasswordMode()) && admin.getEmail() != null && !admin.getEmail().isBlank()
+				&& (admin.getPassword() == null || !admin.getPassword().matches(PasswordRules.PATTERN))) {
+			errors.add(new FieldIssue("admin.password", PasswordRules.MESSAGE));
+		}
+	}
+
+	/** What the provisioning job needs to create the admin login; the plain password never leaves this method. */
+	private Map<String, Object> adminOptions(StoreDtos.AdminInput admin) {
+		Map<String, Object> options = new java.util.LinkedHashMap<>();
+		if (admin == null || admin.getEmail() == null || admin.getEmail().isBlank()) {
+			return options;
+		}
+		options.put("adminEmail", admin.getEmail().trim().toLowerCase());
+		options.put("adminName", admin.getFullName() == null ? "" : admin.getFullName().trim());
+		String mode = admin.getPasswordMode() == null ? "generate" : admin.getPasswordMode();
+		options.put("adminMode", mode);
+		if ("own".equals(mode)) {
+			options.put("adminPasswordHash", passwordEncoder.encode(admin.getPassword()));
+		}
+		return options;
 	}
 
 	private void purge(String storeId) {

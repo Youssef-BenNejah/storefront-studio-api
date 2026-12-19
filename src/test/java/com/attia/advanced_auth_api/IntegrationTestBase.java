@@ -83,7 +83,7 @@ public abstract class IntegrationTestBase {
 		return "10.77." + (IPS.incrementAndGet() / 250) + "." + (IPS.get() % 250);
 	}
 
-	protected record Account(String id, String email, String token) {
+	public record Account(String id, String email, String token) {
 	}
 
 	protected Account registerAndLogin() throws Exception {

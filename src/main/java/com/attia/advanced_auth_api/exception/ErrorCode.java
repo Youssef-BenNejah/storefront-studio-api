@@ -34,6 +34,24 @@ public final class ErrorCode {
 	public static final String CONTRAST_FAILED = "CONTRAST_FAILED";
 	public static final String STALE_VERSION = "STALE_VERSION";
 	public static final String IDEMPOTENCY_KEY_REUSED = "IDEMPOTENCY_KEY_REUSED";
+	public static final String INVALID_TRANSITION = "INVALID_TRANSITION";
+	public static final String OUT_OF_STOCK = "OUT_OF_STOCK";
+	public static final String PRICE_CHANGED = "PRICE_CHANGED";
+	public static final String COUPON_NOT_FOUND = "COUPON_NOT_FOUND";
+	public static final String COUPON_INACTIVE = "COUPON_INACTIVE";
+	public static final String COUPON_EXPIRED = "COUPON_EXPIRED";
+	public static final String COUPON_MIN_NOT_MET = "COUPON_MIN_NOT_MET";
+	public static final String COUPON_LIMIT_REACHED = "COUPON_LIMIT_REACHED";
+	public static final String PICKUP_DISABLED = "PICKUP_DISABLED";
+	public static final String PAYMENT_METHOD_DISABLED = "PAYMENT_METHOD_DISABLED";
+	public static final String PRODUCT_UNAVAILABLE = "PRODUCT_UNAVAILABLE";
+	public static final String TWO_FACTOR_REQUIRED = "TWO_FACTOR_REQUIRED";
+	public static final String TWO_FACTOR_INVALID = "TWO_FACTOR_INVALID";
+	public static final String LAST_OWNER = "LAST_OWNER";
+	public static final String ALREADY_REVEALED = "ALREADY_REVEALED";
+	public static final String PAYMENT_REQUIRED = "PAYMENT_REQUIRED";
+	public static final String DNS_NOT_VERIFIED = "DNS_NOT_VERIFIED";
+	public static final String DEMO_ONLY = "DEMO_ONLY";
 
 	private ErrorCode() {
 	}
@@ -43,6 +61,7 @@ public final class ErrorCode {
 		return switch (status) {
 			case 400 -> BAD_REQUEST;
 			case 401 -> UNAUTHENTICATED;
+			case 402 -> PAYMENT_REQUIRED;
 			case 403 -> FORBIDDEN;
 			case 404 -> NOT_FOUND;
 			case 405 -> METHOD_NOT_ALLOWED;

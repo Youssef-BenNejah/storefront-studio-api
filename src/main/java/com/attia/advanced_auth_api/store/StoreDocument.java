@@ -46,8 +46,13 @@ public class StoreDocument {
 	private Integer publishedDesignVersion;
 	private Integer uniquenessScore;
 	private Instant credentialsRevealedAt;
+	/** The store admin login created by provisioning; the temporary password is AES-GCM encrypted until revealed. */
+	private Credentials credentials;
 	private Instant deletedAt;
 	private Instant purgeAt;
+	/** V-05: set while the platform has the store suspended. */
+	private Instant suspendedAt;
+	private String suspendReason;
 	private String createdBy;
 	@Version
 	private Long version;
@@ -87,6 +92,24 @@ public class StoreDocument {
 		private Instant verifiedAt;
 		private Instant sslIssuedAt;
 		private String dnsToken;
+		/** H-10: redirect flags; null counts as the default (both on). */
+		private Boolean wwwToApex;
+		private Boolean httpToHttps;
+		/** H-03: the simulated purchase record. */
+		private String purchaseRef;
+		private Instant purchasedAt;
+
+		public Domain(String name, String mode, String registrar, String dnsStatus, String sslStatus,
+				Instant verifiedAt, Instant sslIssuedAt, String dnsToken) {
+			this.name = name;
+			this.mode = mode;
+			this.registrar = registrar;
+			this.dnsStatus = dnsStatus;
+			this.sslStatus = sslStatus;
+			this.verifiedAt = verifiedAt;
+			this.sslIssuedAt = sslIssuedAt;
+			this.dnsToken = dnsToken;
+		}
 	}
 
 	@Data
@@ -105,6 +128,8 @@ public class StoreDocument {
 		private String checkoutStyle;
 		private Map<String, String> legal = new HashMap<>();
 		private boolean twoFactorRequired;
+		/** Custom titles of the static pages (R-05); the defaults apply when absent. */
+		private Map<String, String> pageTitles = new HashMap<>();
 	}
 
 	@Data
@@ -113,6 +138,16 @@ public class StoreDocument {
 	public static class Counters {
 		private long orderSeq;
 		private long productSeq;
+	}
+
+	@Data
+	@NoArgsConstructor
+	@AllArgsConstructor
+	public static class Credentials {
+		private String email;
+		/** Present only until I-02 reveals it; cleared atomically by the reveal. */
+		private String passwordCipher;
+		private Instant revealedAt;
 	}
 
 	@Data

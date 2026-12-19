@@ -36,11 +36,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 			if (jwtTokenProvider.isValid(token)
 					&& !tokenBlacklistService.isBlacklisted(token)
 					&& SecurityContextHolder.getContext().getAuthentication() == null) {
-				String tokenType = jwtTokenProvider.getTokenType(token);
-				if ("access".equals(tokenType)) {
-					Claims claims = jwtTokenProvider.parseClaims(token);
-					String userId = claims.getSubject();
-					String email = claims.get("email", String.class);
+				Claims claims = jwtTokenProvider.parseClaims(token);
+				// a shopper token has another type and an audience: it is never a platform session (BACKEND-API.md 9.3)
+				boolean platformToken = "access".equals(claims.get("type", String.class))
+						&& (claims.getAudience() == null || claims.getAudience().isEmpty());
+				String impersonatedBy = claims.get("imp", String.class);
+				String impersonatedStore = claims.get("impStore", String.class);
+				if (platformToken && (impersonatedBy == null || impersonationAllowed(request, impersonatedStore))) {
 					String roleValue = claims.get("role", String.class);
 					Role role = Role.USER;
 					if (roleValue != null) {
@@ -51,9 +53,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 						}
 					}
 					AuthenticatedUser principal = AuthenticatedUser.builder()
-							.id(userId)
-							.email(email)
+							.id(claims.getSubject())
+							.email(claims.get("email", String.class))
 							.role(role)
+							.impersonatedBy(impersonatedBy)
+							.impersonatedStoreId(impersonatedStore)
 							.build();
 					UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
 							principal,
@@ -64,5 +68,27 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 			}
 		}
 		filterChain.doFilter(request, response);
+	}
+
+	/**
+	 * V-06: an impersonation token only reaches its own store (never the platform account, the team, the security
+	 * settings, the credentials or the store's deletion).
+	 */
+	static boolean impersonationAllowed(HttpServletRequest request, String storeId) {
+		if (storeId == null) {
+			return false;
+		}
+		String path = request.getRequestURI();
+		if ("/api/v1/auth/me".equals(path) || "/api/v1/auth/logout".equals(path)) {
+			return true;
+		}
+		String base = "/api/v1/stores/" + storeId;
+		if (!path.equals(base) && !path.startsWith(base + "/")) {
+			return false;
+		}
+		boolean sensitive = path.startsWith(base + "/security") || path.startsWith(base + "/team")
+				|| path.startsWith(base + "/credentials");
+		boolean deletesStore = path.equals(base) && "DELETE".equalsIgnoreCase(request.getMethod());
+		return !sensitive && !deletesStore;
 	}
 }

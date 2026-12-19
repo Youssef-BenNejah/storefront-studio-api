@@ -38,4 +38,37 @@ public class AuditService {
 				.userAgent(userAgent)
 				.build());
 	}
+
+	/** Full-detail entry: who (user, shopper or system), what, on which target and in which store. */
+	@Async("auditTaskExecutor")
+	public void logEvent(String actorType, String actorId, String storeId, AuditAction action, String targetType,
+			String targetId, java.util.Map<String, Object> meta, String ipAddress, String userAgent) {
+		repository.save(AuditLogDocument.builder()
+				.actorType(actorType)
+				.userId(actorId)
+				.storeId(storeId)
+				.targetType(targetType)
+				.targetId(targetId)
+				.meta(meta == null || meta.isEmpty() ? null : new java.util.LinkedHashMap<>(meta))
+				.action(action)
+				.ipAddress(ipAddress)
+				.userAgent(userAgent)
+				.build());
+	}
+
+	/** Same as {@link #logEvent} but written before the call returns, for actions that must never go unrecorded. */
+	public void recordNow(String actorType, String actorId, String storeId, AuditAction action, String targetType,
+			String targetId, java.util.Map<String, Object> meta, String ipAddress, String userAgent) {
+		repository.save(AuditLogDocument.builder()
+				.actorType(actorType)
+				.userId(actorId)
+				.storeId(storeId)
+				.targetType(targetType)
+				.targetId(targetId)
+				.meta(meta == null || meta.isEmpty() ? null : new java.util.LinkedHashMap<>(meta))
+				.action(action)
+				.ipAddress(ipAddress)
+				.userAgent(userAgent)
+				.build());
+	}
 }

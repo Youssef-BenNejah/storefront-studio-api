@@ -24,10 +24,12 @@ public class ReferenceController {
 
 	private final ReferenceData reference;
 	private final CatalogSeeder seeder;
+	private final ReferenceOverrides overrides;
 
-	public ReferenceController(ReferenceData reference, CatalogSeeder seeder) {
+	public ReferenceController(ReferenceData reference, CatalogSeeder seeder, ReferenceOverrides overrides) {
 		this.reference = reference;
 		this.seeder = seeder;
+		this.overrides = overrides;
 	}
 
 	@GetMapping("/business-types")
@@ -124,11 +126,11 @@ public class ReferenceController {
 	}
 
 	private ResponseEntity<?> serve(String name, WebRequest request) {
-		String etag = reference.etag(name);
+		String etag = overrides.etag(name);
 		if (request.checkNotModified(etag)) {
 			return null;
 		}
-		JsonNode data = reference.document(name);
+		JsonNode data = overrides.document(name);
 		return ResponseEntity.ok().cacheControl(CACHE).eTag(etag).body(ApiResponse.success("OK", data));
 	}
 

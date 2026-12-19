@@ -78,6 +78,10 @@ public class AuthController {
 			HttpServletRequest httpRequest,
 			HttpServletResponse httpResponse) {
 		AuthResult result = authService.login(request, resolveClientIp(httpRequest), httpRequest.getHeader("User-Agent"));
+		if (result.isTwoFactorRequired()) {
+			return ResponseEntity.ok(ApiResponse.success("Two-factor code required", AuthResponse.builder()
+					.twoFactorRequired(true).challengeToken(result.getChallengeToken()).build()));
+		}
 		setRefreshCookie(httpResponse, result.getRefreshToken());
 		AuthResponse response = AuthResponse.builder()
 				.accessToken(result.getAccessToken())

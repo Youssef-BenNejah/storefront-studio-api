@@ -21,6 +21,7 @@ public class UserResponse {
 	private String fullName;
 	private Role role;
 	private boolean emailVerified;
+	private boolean twoFactorEnabled;
 	private Instant createdAt;
 	@Builder.Default
 	private List<StoreMembershipResponse> stores = new ArrayList<>();

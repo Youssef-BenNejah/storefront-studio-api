@@ -33,6 +33,10 @@ public class StoreDesignDocument {
 	private Instant publishedAt;
 	private String publishedBy;
 	private String note;
+	/** Bumped on every draft autosave; the ETag of Q-02 is built from it (optimistic concurrency). */
+	private int revision;
+	private String updatedBy;
 	@CreatedDate
 	private Instant createdAt;
+	private Instant updatedAt;
 }

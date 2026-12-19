@@ -62,6 +62,8 @@ class AuthServiceTest {
 	private EmailVerificationService emailVerificationService;
 	@Mock
 	private StoreMembershipLookup storeMembershipLookup;
+	@Mock
+	private com.attia.advanced_auth_api.twofactor.TwoFactorService twoFactor;
 
 	private AuthService authService;
 
@@ -77,7 +79,8 @@ class AuthServiceTest {
 				auditService,
 				sessionService,
 				emailVerificationService,
-				storeMembershipLookup);
+				storeMembershipLookup,
+				twoFactor);
 	}
 
 	@Test

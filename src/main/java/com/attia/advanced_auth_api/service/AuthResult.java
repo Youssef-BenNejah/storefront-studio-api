@@ -12,4 +12,9 @@ public class AuthResult {
 	private final String accessToken;
 	private final String refreshToken;
 	private final UserResponse user;
+	private final String challengeToken;
+
+	public boolean isTwoFactorRequired() {
+		return challengeToken != null;
+	}
 }

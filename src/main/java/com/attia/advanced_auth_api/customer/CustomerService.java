@@ -110,16 +110,14 @@ public class CustomerService {
 	/** GDPR erase: personal data goes, the id and the order totals stay so reports still add up. */
 	public void erase(String storeId, String userId, String customerId, String ip, String agent) {
 		CustomerDocument customer = get(storeId, customerId);
-		customer.setName("Deleted customer");
-		customer.setEmail("erased-" + customer.getId() + "@anonymised.invalid");
-		customer.setPhone(null);
-		customer.setAddress(null);
-		customer.setNotes(null);
-		customer.setShopperId(null);
-		customer.setTags(new ArrayList<>());
-		customer.setMarketingOptIn(false);
-		customer.setAnonymisedAt(Instant.now());
-		customers.save(customer);
+		// the login of a linked shopper account goes with the customer row
+		mongo.updateMulti(Query.query(Criteria.where("storeId").is(storeId).and("customerId").is(customer.getId())),
+				new org.springframework.data.mongodb.core.query.Update()
+						.set("email", PiiEraser.erasedEmail(customer.getId())).set("name", PiiEraser.NAME)
+						.unset("phone").set("addresses", new ArrayList<>()).set("marketingOptIn", false)
+						.set("locked", true).set("anonymisedAt", Instant.now()), "shoppers");
+		PiiEraser.eraseTraces(mongo, storeId, customer.getShopperId(), customer.getEmail());
+		PiiEraser.eraseCustomer(mongo, storeId, customer.getId());
 		audit.logStore(userId, storeId, customer.getId(), AuditAction.CUSTOMER_ERASED, ip, agent);
 	}
 

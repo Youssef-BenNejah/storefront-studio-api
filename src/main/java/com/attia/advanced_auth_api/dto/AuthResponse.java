@@ -14,4 +14,7 @@ import lombok.Setter;
 public class AuthResponse {
 	private String accessToken;
 	private UserResponse user;
+	/** Set (with {@code challengeToken}) instead of tokens when the account has 2FA (A-02). */
+	private Boolean twoFactorRequired;
+	private String challengeToken;
 }

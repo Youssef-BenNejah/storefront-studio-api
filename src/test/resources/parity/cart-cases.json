@@ -1,0 +1,1599 @@
+[
+  {
+    "name": "empty cart",
+    "products": [
+      {
+        "id": "p1",
+        "price": 20
+      },
+      {
+        "id": "p2",
+        "price": 19.99
+      },
+      {
+        "id": "p3",
+        "price": 5.5
+      },
+      {
+        "id": "p4",
+        "price": 0
+      },
+      {
+        "id": "p5",
+        "price": 1234.56
+      },
+      {
+        "id": "p6",
+        "price": 0.99
+      }
+    ],
+    "lines": [],
+    "coupon": null,
+    "settings": {
+      "shippingFlatRate": 8,
+      "freeShippingOver": 100,
+      "taxRate": 10
+    },
+    "delivery": "standard",
+    "expected": {
+      "subtotal": 0,
+      "discount": 0,
+      "shipping": 0,
+      "tax": 0,
+      "total": 0,
+      "freeShippingRemaining": 100
+    }
+  },
+  {
+    "name": "one item under threshold",
+    "products": [
+      {
+        "id": "p1",
+        "price": 20
+      },
+      {
+        "id": "p2",
+        "price": 19.99
+      },
+      {
+        "id": "p3",
+        "price": 5.5
+      },
+      {
+        "id": "p4",
+        "price": 0
+      },
+      {
+        "id": "p5",
+        "price": 1234.56
+      },
+      {
+        "id": "p6",
+        "price": 0.99
+      }
+    ],
+    "lines": [
+      {
+        "productId": "p1",
+        "quantity": 1
+      }
+    ],
+    "coupon": null,
+    "settings": {
+      "shippingFlatRate": 8,
+      "freeShippingOver": 100,
+      "taxRate": 10
+    },
+    "delivery": "standard",
+    "expected": {
+      "subtotal": 20,
+      "discount": 0,
+      "shipping": 8,
+      "tax": 2,
+      "total": 30,
+      "freeShippingRemaining": 80
+    }
+  },
+  {
+    "name": "reference cart (80 + 8 shipping + 8 tax)",
+    "products": [
+      {
+        "id": "p1",
+        "price": 20
+      },
+      {
+        "id": "p2",
+        "price": 19.99
+      },
+      {
+        "id": "p3",
+        "price": 5.5
+      },
+      {
+        "id": "p4",
+        "price": 0
+      },
+      {
+        "id": "p5",
+        "price": 1234.56
+      },
+      {
+        "id": "p6",
+        "price": 0.99
+      }
+    ],
+    "lines": [
+      {
+        "productId": "p1",
+        "quantity": 4
+      }
+    ],
+    "coupon": null,
+    "settings": {
+      "shippingFlatRate": 8,
+      "freeShippingOver": 200,
+      "taxRate": 10
+    },
+    "delivery": "standard",
+    "expected": {
+      "subtotal": 80,
+      "discount": 0,
+      "shipping": 8,
+      "tax": 8,
+      "total": 96,
+      "freeShippingRemaining": 120
+    }
+  },
+  {
+    "name": "free shipping at the exact threshold",
+    "products": [
+      {
+        "id": "p1",
+        "price": 20
+      },
+      {
+        "id": "p2",
+        "price": 19.99
+      },
+      {
+        "id": "p3",
+        "price": 5.5
+      },
+      {
+        "id": "p4",
+        "price": 0
+      },
+      {
+        "id": "p5",
+        "price": 1234.56
+      },
+      {
+        "id": "p6",
+        "price": 0.99
+      }
+    ],
+    "lines": [
+      {
+        "productId": "p1",
+        "quantity": 5
+      }
+    ],
+    "coupon": null,
+    "settings": {
+      "shippingFlatRate": 8,
+      "freeShippingOver": 100,
+      "taxRate": 10
+    },
+    "delivery": "standard",
+    "expected": {
+      "subtotal": 100,
+      "discount": 0,
+      "shipping": 0,
+      "tax": 10,
+      "total": 110,
+      "freeShippingRemaining": 0
+    }
+  },
+  {
+    "name": "just under free shipping",
+    "products": [
+      {
+        "id": "p1",
+        "price": 20
+      },
+      {
+        "id": "p2",
+        "price": 19.99
+      },
+      {
+        "id": "p3",
+        "price": 5.5
+      },
+      {
+        "id": "p4",
+        "price": 0
+      },
+      {
+        "id": "p5",
+        "price": 1234.56
+      },
+      {
+        "id": "p6",
+        "price": 0.99
+      }
+    ],
+    "lines": [
+      {
+        "productId": "p2",
+        "quantity": 5
+      }
+    ],
+    "coupon": null,
+    "settings": {
+      "shippingFlatRate": 8,
+      "freeShippingOver": 100,
+      "taxRate": 10
+    },
+    "delivery": "standard",
+    "expected": {
+      "subtotal": 99.94999999999999,
+      "discount": 0,
+      "shipping": 8,
+      "tax": 9.995,
+      "total": 117.945,
+      "freeShippingRemaining": 0.05000000000001137
+    }
+  },
+  {
+    "name": "percentage coupon 10%",
+    "products": [
+      {
+        "id": "p1",
+        "price": 20
+      },
+      {
+        "id": "p2",
+        "price": 19.99
+      },
+      {
+        "id": "p3",
+        "price": 5.5
+      },
+      {
+        "id": "p4",
+        "price": 0
+      },
+      {
+        "id": "p5",
+        "price": 1234.56
+      },
+      {
+        "id": "p6",
+        "price": 0.99
+      }
+    ],
+    "lines": [
+      {
+        "productId": "p1",
+        "quantity": 4
+      }
+    ],
+    "coupon": {
+      "type": "percentage",
+      "value": 10,
+      "minimum": 0,
+      "usageLimit": 0,
+      "used": 0,
+      "active": true,
+      "expiresInHours": null
+    },
+    "settings": {
+      "shippingFlatRate": 8,
+      "freeShippingOver": 200,
+      "taxRate": 10
+    },
+    "delivery": "standard",
+    "expected": {
+      "subtotal": 80,
+      "discount": 8,
+      "shipping": 8,
+      "tax": 7.2,
+      "total": 87.2,
+      "freeShippingRemaining": 128
+    }
+  },
+  {
+    "name": "percentage coupon with odd cents",
+    "products": [
+      {
+        "id": "p1",
+        "price": 20
+      },
+      {
+        "id": "p2",
+        "price": 19.99
+      },
+      {
+        "id": "p3",
+        "price": 5.5
+      },
+      {
+        "id": "p4",
+        "price": 0
+      },
+      {
+        "id": "p5",
+        "price": 1234.56
+      },
+      {
+        "id": "p6",
+        "price": 0.99
+      }
+    ],
+    "lines": [
+      {
+        "productId": "p2",
+        "quantity": 3
+      },
+      {
+        "productId": "p3",
+        "quantity": 1
+      }
+    ],
+    "coupon": {
+      "type": "percentage",
+      "value": 15,
+      "minimum": 0,
+      "usageLimit": 0,
+      "used": 0,
+      "active": true,
+      "expiresInHours": null
+    },
+    "settings": {
+      "shippingFlatRate": 8,
+      "freeShippingOver": 500,
+      "taxRate": 10
+    },
+    "delivery": "standard",
+    "expected": {
+      "subtotal": 65.47,
+      "discount": 9.8205,
+      "shipping": 8,
+      "tax": 5.56495,
+      "total": 69.21445,
+      "freeShippingRemaining": 444.35049999999995
+    }
+  },
+  {
+    "name": "percentage coupon 100%",
+    "products": [
+      {
+        "id": "p1",
+        "price": 20
+      },
+      {
+        "id": "p2",
+        "price": 19.99
+      },
+      {
+        "id": "p3",
+        "price": 5.5
+      },
+      {
+        "id": "p4",
+        "price": 0
+      },
+      {
+        "id": "p5",
+        "price": 1234.56
+      },
+      {
+        "id": "p6",
+        "price": 0.99
+      }
+    ],
+    "lines": [
+      {
+        "productId": "p1",
+        "quantity": 2
+      }
+    ],
+    "coupon": {
+      "type": "percentage",
+      "value": 100,
+      "minimum": 0,
+      "usageLimit": 0,
+      "used": 0,
+      "active": true,
+      "expiresInHours": null
+    },
+    "settings": {
+      "shippingFlatRate": 8,
+      "freeShippingOver": 100,
+      "taxRate": 10
+    },
+    "delivery": "standard",
+    "expected": {
+      "subtotal": 40,
+      "discount": 40,
+      "shipping": 8,
+      "tax": 0,
+      "total": 8,
+      "freeShippingRemaining": 100
+    }
+  },
+  {
+    "name": "fixed coupon",
+    "products": [
+      {
+        "id": "p1",
+        "price": 20
+      },
+      {
+        "id": "p2",
+        "price": 19.99
+      },
+      {
+        "id": "p3",
+        "price": 5.5
+      },
+      {
+        "id": "p4",
+        "price": 0
+      },
+      {
+        "id": "p5",
+        "price": 1234.56
+      },
+      {
+        "id": "p6",
+        "price": 0.99
+      }
+    ],
+    "lines": [
+      {
+        "productId": "p1",
+        "quantity": 4
+      }
+    ],
+    "coupon": {
+      "type": "fixed",
+      "value": 15,
+      "minimum": 0,
+      "usageLimit": 0,
+      "used": 0,
+      "active": true,
+      "expiresInHours": null
+    },
+    "settings": {
+      "shippingFlatRate": 8,
+      "freeShippingOver": 200,
+      "taxRate": 10
+    },
+    "delivery": "standard",
+    "expected": {
+      "subtotal": 80,
+      "discount": 15,
+      "shipping": 8,
+      "tax": 6.5,
+      "total": 79.5,
+      "freeShippingRemaining": 135
+    }
+  },
+  {
+    "name": "fixed coupon larger than the cart",
+    "products": [
+      {
+        "id": "p1",
+        "price": 20
+      },
+      {
+        "id": "p2",
+        "price": 19.99
+      },
+      {
+        "id": "p3",
+        "price": 5.5
+      },
+      {
+        "id": "p4",
+        "price": 0
+      },
+      {
+        "id": "p5",
+        "price": 1234.56
+      },
+      {
+        "id": "p6",
+        "price": 0.99
+      }
+    ],
+    "lines": [
+      {
+        "productId": "p1",
+        "quantity": 4
+      }
+    ],
+    "coupon": {
+      "type": "fixed",
+      "value": 999,
+      "minimum": 0,
+      "usageLimit": 0,
+      "used": 0,
+      "active": true,
+      "expiresInHours": null
+    },
+    "settings": {
+      "shippingFlatRate": 8,
+      "freeShippingOver": 100,
+      "taxRate": 10
+    },
+    "delivery": "standard",
+    "expected": {
+      "subtotal": 80,
+      "discount": 80,
+      "shipping": 8,
+      "tax": 0,
+      "total": 8,
+      "freeShippingRemaining": 100
+    }
+  },
+  {
+    "name": "shipping coupon removes the fee",
+    "products": [
+      {
+        "id": "p1",
+        "price": 20
+      },
+      {
+        "id": "p2",
+        "price": 19.99
+      },
+      {
+        "id": "p3",
+        "price": 5.5
+      },
+      {
+        "id": "p4",
+        "price": 0
+      },
+      {
+        "id": "p5",
+        "price": 1234.56
+      },
+      {
+        "id": "p6",
+        "price": 0.99
+      }
+    ],
+    "lines": [
+      {
+        "productId": "p1",
+        "quantity": 1
+      }
+    ],
+    "coupon": {
+      "type": "shipping",
+      "value": 0,
+      "minimum": 0,
+      "usageLimit": 0,
+      "used": 0,
+      "active": true,
+      "expiresInHours": null
+    },
+    "settings": {
+      "shippingFlatRate": 8,
+      "freeShippingOver": 100,
+      "taxRate": 10
+    },
+    "delivery": "standard",
+    "expected": {
+      "subtotal": 20,
+      "discount": 0,
+      "shipping": 0,
+      "tax": 2,
+      "total": 22,
+      "freeShippingRemaining": 80
+    }
+  },
+  {
+    "name": "coupon under the minimum is ignored",
+    "products": [
+      {
+        "id": "p1",
+        "price": 20
+      },
+      {
+        "id": "p2",
+        "price": 19.99
+      },
+      {
+        "id": "p3",
+        "price": 5.5
+      },
+      {
+        "id": "p4",
+        "price": 0
+      },
+      {
+        "id": "p5",
+        "price": 1234.56
+      },
+      {
+        "id": "p6",
+        "price": 0.99
+      }
+    ],
+    "lines": [
+      {
+        "productId": "p1",
+        "quantity": 2
+      }
+    ],
+    "coupon": {
+      "type": "percentage",
+      "value": 20,
+      "minimum": 100,
+      "usageLimit": 0,
+      "used": 0,
+      "active": true,
+      "expiresInHours": null
+    },
+    "settings": {
+      "shippingFlatRate": 8,
+      "freeShippingOver": 100,
+      "taxRate": 10
+    },
+    "delivery": "standard",
+    "expected": {
+      "subtotal": 40,
+      "discount": 0,
+      "shipping": 8,
+      "tax": 4,
+      "total": 52,
+      "freeShippingRemaining": 60
+    }
+  },
+  {
+    "name": "coupon exactly at the minimum applies",
+    "products": [
+      {
+        "id": "p1",
+        "price": 20
+      },
+      {
+        "id": "p2",
+        "price": 19.99
+      },
+      {
+        "id": "p3",
+        "price": 5.5
+      },
+      {
+        "id": "p4",
+        "price": 0
+      },
+      {
+        "id": "p5",
+        "price": 1234.56
+      },
+      {
+        "id": "p6",
+        "price": 0.99
+      }
+    ],
+    "lines": [
+      {
+        "productId": "p1",
+        "quantity": 5
+      }
+    ],
+    "coupon": {
+      "type": "percentage",
+      "value": 20,
+      "minimum": 100,
+      "usageLimit": 0,
+      "used": 0,
+      "active": true,
+      "expiresInHours": null
+    },
+    "settings": {
+      "shippingFlatRate": 8,
+      "freeShippingOver": 100,
+      "taxRate": 10
+    },
+    "delivery": "standard",
+    "expected": {
+      "subtotal": 100,
+      "discount": 20,
+      "shipping": 8,
+      "tax": 8,
+      "total": 96,
+      "freeShippingRemaining": 20
+    }
+  },
+  {
+    "name": "inactive coupon is ignored",
+    "products": [
+      {
+        "id": "p1",
+        "price": 20
+      },
+      {
+        "id": "p2",
+        "price": 19.99
+      },
+      {
+        "id": "p3",
+        "price": 5.5
+      },
+      {
+        "id": "p4",
+        "price": 0
+      },
+      {
+        "id": "p5",
+        "price": 1234.56
+      },
+      {
+        "id": "p6",
+        "price": 0.99
+      }
+    ],
+    "lines": [
+      {
+        "productId": "p1",
+        "quantity": 4
+      }
+    ],
+    "coupon": {
+      "type": "percentage",
+      "value": 20,
+      "minimum": 0,
+      "usageLimit": 0,
+      "used": 0,
+      "active": false,
+      "expiresInHours": null
+    },
+    "settings": {
+      "shippingFlatRate": 8,
+      "freeShippingOver": 100,
+      "taxRate": 10
+    },
+    "delivery": "standard",
+    "expected": {
+      "subtotal": 80,
+      "discount": 0,
+      "shipping": 8,
+      "tax": 8,
+      "total": 96,
+      "freeShippingRemaining": 20
+    }
+  },
+  {
+    "name": "expired coupon is ignored",
+    "products": [
+      {
+        "id": "p1",
+        "price": 20
+      },
+      {
+        "id": "p2",
+        "price": 19.99
+      },
+      {
+        "id": "p3",
+        "price": 5.5
+      },
+      {
+        "id": "p4",
+        "price": 0
+      },
+      {
+        "id": "p5",
+        "price": 1234.56
+      },
+      {
+        "id": "p6",
+        "price": 0.99
+      }
+    ],
+    "lines": [
+      {
+        "productId": "p1",
+        "quantity": 4
+      }
+    ],
+    "coupon": {
+      "type": "percentage",
+      "value": 20,
+      "minimum": 0,
+      "usageLimit": 0,
+      "used": 0,
+      "active": true,
+      "expiresInHours": -2
+    },
+    "settings": {
+      "shippingFlatRate": 8,
+      "freeShippingOver": 100,
+      "taxRate": 10
+    },
+    "delivery": "standard",
+    "expected": {
+      "subtotal": 80,
+      "discount": 0,
+      "shipping": 8,
+      "tax": 8,
+      "total": 96,
+      "freeShippingRemaining": 20
+    }
+  },
+  {
+    "name": "future expiry still applies",
+    "products": [
+      {
+        "id": "p1",
+        "price": 20
+      },
+      {
+        "id": "p2",
+        "price": 19.99
+      },
+      {
+        "id": "p3",
+        "price": 5.5
+      },
+      {
+        "id": "p4",
+        "price": 0
+      },
+      {
+        "id": "p5",
+        "price": 1234.56
+      },
+      {
+        "id": "p6",
+        "price": 0.99
+      }
+    ],
+    "lines": [
+      {
+        "productId": "p1",
+        "quantity": 4
+      }
+    ],
+    "coupon": {
+      "type": "percentage",
+      "value": 20,
+      "minimum": 0,
+      "usageLimit": 0,
+      "used": 0,
+      "active": true,
+      "expiresInHours": 48
+    },
+    "settings": {
+      "shippingFlatRate": 8,
+      "freeShippingOver": 100,
+      "taxRate": 10
+    },
+    "delivery": "standard",
+    "expected": {
+      "subtotal": 80,
+      "discount": 16,
+      "shipping": 8,
+      "tax": 6.4,
+      "total": 78.4,
+      "freeShippingRemaining": 36
+    }
+  },
+  {
+    "name": "usage limit reached is ignored",
+    "products": [
+      {
+        "id": "p1",
+        "price": 20
+      },
+      {
+        "id": "p2",
+        "price": 19.99
+      },
+      {
+        "id": "p3",
+        "price": 5.5
+      },
+      {
+        "id": "p4",
+        "price": 0
+      },
+      {
+        "id": "p5",
+        "price": 1234.56
+      },
+      {
+        "id": "p6",
+        "price": 0.99
+      }
+    ],
+    "lines": [
+      {
+        "productId": "p1",
+        "quantity": 4
+      }
+    ],
+    "coupon": {
+      "type": "percentage",
+      "value": 20,
+      "minimum": 0,
+      "usageLimit": 3,
+      "used": 3,
+      "active": true,
+      "expiresInHours": null
+    },
+    "settings": {
+      "shippingFlatRate": 8,
+      "freeShippingOver": 100,
+      "taxRate": 10
+    },
+    "delivery": "standard",
+    "expected": {
+      "subtotal": 80,
+      "discount": 0,
+      "shipping": 8,
+      "tax": 8,
+      "total": 96,
+      "freeShippingRemaining": 20
+    }
+  },
+  {
+    "name": "usage limit not reached applies",
+    "products": [
+      {
+        "id": "p1",
+        "price": 20
+      },
+      {
+        "id": "p2",
+        "price": 19.99
+      },
+      {
+        "id": "p3",
+        "price": 5.5
+      },
+      {
+        "id": "p4",
+        "price": 0
+      },
+      {
+        "id": "p5",
+        "price": 1234.56
+      },
+      {
+        "id": "p6",
+        "price": 0.99
+      }
+    ],
+    "lines": [
+      {
+        "productId": "p1",
+        "quantity": 4
+      }
+    ],
+    "coupon": {
+      "type": "percentage",
+      "value": 20,
+      "minimum": 0,
+      "usageLimit": 3,
+      "used": 2,
+      "active": true,
+      "expiresInHours": null
+    },
+    "settings": {
+      "shippingFlatRate": 8,
+      "freeShippingOver": 100,
+      "taxRate": 10
+    },
+    "delivery": "standard",
+    "expected": {
+      "subtotal": 80,
+      "discount": 16,
+      "shipping": 8,
+      "tax": 6.4,
+      "total": 78.4,
+      "freeShippingRemaining": 36
+    }
+  },
+  {
+    "name": "usage limit 0 means unlimited",
+    "products": [
+      {
+        "id": "p1",
+        "price": 20
+      },
+      {
+        "id": "p2",
+        "price": 19.99
+      },
+      {
+        "id": "p3",
+        "price": 5.5
+      },
+      {
+        "id": "p4",
+        "price": 0
+      },
+      {
+        "id": "p5",
+        "price": 1234.56
+      },
+      {
+        "id": "p6",
+        "price": 0.99
+      }
+    ],
+    "lines": [
+      {
+        "productId": "p1",
+        "quantity": 4
+      }
+    ],
+    "coupon": {
+      "type": "percentage",
+      "value": 20,
+      "minimum": 0,
+      "usageLimit": 0,
+      "used": 50,
+      "active": true,
+      "expiresInHours": null
+    },
+    "settings": {
+      "shippingFlatRate": 8,
+      "freeShippingOver": 100,
+      "taxRate": 10
+    },
+    "delivery": "standard",
+    "expected": {
+      "subtotal": 80,
+      "discount": 16,
+      "shipping": 8,
+      "tax": 6.4,
+      "total": 78.4,
+      "freeShippingRemaining": 36
+    }
+  },
+  {
+    "name": "zero tax rate",
+    "products": [
+      {
+        "id": "p1",
+        "price": 20
+      },
+      {
+        "id": "p2",
+        "price": 19.99
+      },
+      {
+        "id": "p3",
+        "price": 5.5
+      },
+      {
+        "id": "p4",
+        "price": 0
+      },
+      {
+        "id": "p5",
+        "price": 1234.56
+      },
+      {
+        "id": "p6",
+        "price": 0.99
+      }
+    ],
+    "lines": [
+      {
+        "productId": "p5",
+        "quantity": 1
+      }
+    ],
+    "coupon": null,
+    "settings": {
+      "shippingFlatRate": 8,
+      "freeShippingOver": 100,
+      "taxRate": 0
+    },
+    "delivery": "standard",
+    "expected": {
+      "subtotal": 1234.56,
+      "discount": 0,
+      "shipping": 0,
+      "tax": 0,
+      "total": 1234.56,
+      "freeShippingRemaining": 0
+    }
+  },
+  {
+    "name": "fractional tax rate",
+    "products": [
+      {
+        "id": "p1",
+        "price": 20
+      },
+      {
+        "id": "p2",
+        "price": 19.99
+      },
+      {
+        "id": "p3",
+        "price": 5.5
+      },
+      {
+        "id": "p4",
+        "price": 0
+      },
+      {
+        "id": "p5",
+        "price": 1234.56
+      },
+      {
+        "id": "p6",
+        "price": 0.99
+      }
+    ],
+    "lines": [
+      {
+        "productId": "p3",
+        "quantity": 7
+      }
+    ],
+    "coupon": null,
+    "settings": {
+      "shippingFlatRate": 8,
+      "freeShippingOver": 500,
+      "taxRate": 19.6
+    },
+    "delivery": "standard",
+    "expected": {
+      "subtotal": 38.5,
+      "discount": 0,
+      "shipping": 8,
+      "tax": 7.546,
+      "total": 54.046,
+      "freeShippingRemaining": 461.5
+    }
+  },
+  {
+    "name": "free product line",
+    "products": [
+      {
+        "id": "p1",
+        "price": 20
+      },
+      {
+        "id": "p2",
+        "price": 19.99
+      },
+      {
+        "id": "p3",
+        "price": 5.5
+      },
+      {
+        "id": "p4",
+        "price": 0
+      },
+      {
+        "id": "p5",
+        "price": 1234.56
+      },
+      {
+        "id": "p6",
+        "price": 0.99
+      }
+    ],
+    "lines": [
+      {
+        "productId": "p4",
+        "quantity": 3
+      }
+    ],
+    "coupon": null,
+    "settings": {
+      "shippingFlatRate": 8,
+      "freeShippingOver": 100,
+      "taxRate": 10
+    },
+    "delivery": "standard",
+    "expected": {
+      "subtotal": 0,
+      "discount": 0,
+      "shipping": 8,
+      "tax": 0,
+      "total": 8,
+      "freeShippingRemaining": 100
+    }
+  },
+  {
+    "name": "large cart",
+    "products": [
+      {
+        "id": "p1",
+        "price": 20
+      },
+      {
+        "id": "p2",
+        "price": 19.99
+      },
+      {
+        "id": "p3",
+        "price": 5.5
+      },
+      {
+        "id": "p4",
+        "price": 0
+      },
+      {
+        "id": "p5",
+        "price": 1234.56
+      },
+      {
+        "id": "p6",
+        "price": 0.99
+      }
+    ],
+    "lines": [
+      {
+        "productId": "p5",
+        "quantity": 3
+      },
+      {
+        "productId": "p1",
+        "quantity": 10
+      },
+      {
+        "productId": "p6",
+        "quantity": 7
+      }
+    ],
+    "coupon": {
+      "type": "percentage",
+      "value": 5,
+      "minimum": 0,
+      "usageLimit": 0,
+      "used": 0,
+      "active": true,
+      "expiresInHours": null
+    },
+    "settings": {
+      "shippingFlatRate": 8,
+      "freeShippingOver": 100,
+      "taxRate": 10
+    },
+    "delivery": "standard",
+    "expected": {
+      "subtotal": 3910.6099999999997,
+      "discount": 195.5305,
+      "shipping": 0,
+      "tax": 371.50795,
+      "total": 4086.58745,
+      "freeShippingRemaining": 0
+    }
+  },
+  {
+    "name": "free shipping threshold zero",
+    "products": [
+      {
+        "id": "p1",
+        "price": 20
+      },
+      {
+        "id": "p2",
+        "price": 19.99
+      },
+      {
+        "id": "p3",
+        "price": 5.5
+      },
+      {
+        "id": "p4",
+        "price": 0
+      },
+      {
+        "id": "p5",
+        "price": 1234.56
+      },
+      {
+        "id": "p6",
+        "price": 0.99
+      }
+    ],
+    "lines": [
+      {
+        "productId": "p1",
+        "quantity": 1
+      }
+    ],
+    "coupon": null,
+    "settings": {
+      "shippingFlatRate": 8,
+      "freeShippingOver": 0,
+      "taxRate": 10
+    },
+    "delivery": "standard",
+    "expected": {
+      "subtotal": 20,
+      "discount": 0,
+      "shipping": 0,
+      "tax": 2,
+      "total": 22,
+      "freeShippingRemaining": 0
+    }
+  },
+  {
+    "name": "shipping flat rate zero",
+    "products": [
+      {
+        "id": "p1",
+        "price": 20
+      },
+      {
+        "id": "p2",
+        "price": 19.99
+      },
+      {
+        "id": "p3",
+        "price": 5.5
+      },
+      {
+        "id": "p4",
+        "price": 0
+      },
+      {
+        "id": "p5",
+        "price": 1234.56
+      },
+      {
+        "id": "p6",
+        "price": 0.99
+      }
+    ],
+    "lines": [
+      {
+        "productId": "p1",
+        "quantity": 1
+      }
+    ],
+    "coupon": null,
+    "settings": {
+      "shippingFlatRate": 0,
+      "freeShippingOver": 100,
+      "taxRate": 10
+    },
+    "delivery": "standard",
+    "expected": {
+      "subtotal": 20,
+      "discount": 0,
+      "shipping": 0,
+      "tax": 2,
+      "total": 22,
+      "freeShippingRemaining": 80
+    }
+  },
+  {
+    "name": "discount drops the cart under free shipping",
+    "products": [
+      {
+        "id": "p1",
+        "price": 20
+      },
+      {
+        "id": "p2",
+        "price": 19.99
+      },
+      {
+        "id": "p3",
+        "price": 5.5
+      },
+      {
+        "id": "p4",
+        "price": 0
+      },
+      {
+        "id": "p5",
+        "price": 1234.56
+      },
+      {
+        "id": "p6",
+        "price": 0.99
+      }
+    ],
+    "lines": [
+      {
+        "productId": "p1",
+        "quantity": 5
+      }
+    ],
+    "coupon": {
+      "type": "percentage",
+      "value": 50,
+      "minimum": 0,
+      "usageLimit": 0,
+      "used": 0,
+      "active": true,
+      "expiresInHours": null
+    },
+    "settings": {
+      "shippingFlatRate": 8,
+      "freeShippingOver": 100,
+      "taxRate": 10
+    },
+    "delivery": "standard",
+    "expected": {
+      "subtotal": 100,
+      "discount": 50,
+      "shipping": 8,
+      "tax": 5,
+      "total": 63,
+      "freeShippingRemaining": 50
+    }
+  },
+  {
+    "name": "pickup removes shipping",
+    "products": [
+      {
+        "id": "p1",
+        "price": 20
+      },
+      {
+        "id": "p2",
+        "price": 19.99
+      },
+      {
+        "id": "p3",
+        "price": 5.5
+      },
+      {
+        "id": "p4",
+        "price": 0
+      },
+      {
+        "id": "p5",
+        "price": 1234.56
+      },
+      {
+        "id": "p6",
+        "price": 0.99
+      }
+    ],
+    "lines": [
+      {
+        "productId": "p1",
+        "quantity": 1
+      }
+    ],
+    "coupon": null,
+    "settings": {
+      "shippingFlatRate": 8,
+      "freeShippingOver": 100,
+      "taxRate": 10
+    },
+    "delivery": "pickup",
+    "expected": {
+      "subtotal": 20,
+      "discount": 0,
+      "shipping": 0,
+      "tax": 2,
+      "total": 22,
+      "freeShippingRemaining": 80
+    }
+  },
+  {
+    "name": "pickup with a coupon",
+    "products": [
+      {
+        "id": "p1",
+        "price": 20
+      },
+      {
+        "id": "p2",
+        "price": 19.99
+      },
+      {
+        "id": "p3",
+        "price": 5.5
+      },
+      {
+        "id": "p4",
+        "price": 0
+      },
+      {
+        "id": "p5",
+        "price": 1234.56
+      },
+      {
+        "id": "p6",
+        "price": 0.99
+      }
+    ],
+    "lines": [
+      {
+        "productId": "p2",
+        "quantity": 2
+      }
+    ],
+    "coupon": {
+      "type": "percentage",
+      "value": 10,
+      "minimum": 0,
+      "usageLimit": 0,
+      "used": 0,
+      "active": true,
+      "expiresInHours": null
+    },
+    "settings": {
+      "shippingFlatRate": 8,
+      "freeShippingOver": 100,
+      "taxRate": 10
+    },
+    "delivery": "pickup",
+    "expected": {
+      "subtotal": 39.98,
+      "discount": 3.9979999999999993,
+      "shipping": 0,
+      "tax": 3.5982,
+      "total": 39.5802,
+      "freeShippingRemaining": 64.018
+    }
+  },
+  {
+    "name": "same product on two lines",
+    "products": [
+      {
+        "id": "p1",
+        "price": 20
+      },
+      {
+        "id": "p2",
+        "price": 19.99
+      },
+      {
+        "id": "p3",
+        "price": 5.5
+      },
+      {
+        "id": "p4",
+        "price": 0
+      },
+      {
+        "id": "p5",
+        "price": 1234.56
+      },
+      {
+        "id": "p6",
+        "price": 0.99
+      }
+    ],
+    "lines": [
+      {
+        "productId": "p3",
+        "quantity": 2
+      },
+      {
+        "productId": "p3",
+        "quantity": 3
+      }
+    ],
+    "coupon": null,
+    "settings": {
+      "shippingFlatRate": 8,
+      "freeShippingOver": 100,
+      "taxRate": 10
+    },
+    "delivery": "standard",
+    "expected": {
+      "subtotal": 27.5,
+      "discount": 0,
+      "shipping": 8,
+      "tax": 2.75,
+      "total": 38.25,
+      "freeShippingRemaining": 72.5
+    }
+  }
+]

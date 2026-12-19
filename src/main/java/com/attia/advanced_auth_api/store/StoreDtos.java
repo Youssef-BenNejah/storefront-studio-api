@@ -70,6 +70,16 @@ public final class StoreDtos {
 		private Long seed;
 	}
 
+	/** The store admin login chosen in the wizard. The plain password is only read to hash it. */
+	@Data
+	public static class AdminInput {
+		private String email;
+		private String fullName;
+		/** {@code generate}: the platform makes a temporary password (revealed once, I-02); {@code own}: yours. */
+		private String passwordMode;
+		private String password;
+	}
+
 	@Data
 	public static class CreateStoreRequest {
 		private IdentityInput identity;
@@ -78,6 +88,7 @@ public final class StoreDtos {
 		private SettingsInput settings;
 		private Integer productCount;
 		private CatalogSeedInput catalogSeed;
+		private AdminInput admin;
 	}
 
 	/** PATCH /stores/{id}: every field is optional, only the sent ones change. */

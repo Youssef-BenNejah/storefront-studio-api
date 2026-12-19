@@ -68,7 +68,7 @@ class CatalogApiIT extends IntegrationTestBase {
 		domain.put("registrar", "Cloudflare");
 		body.set("design", mapper.valueToTree(presets.createDefaultDesign("perfume-beauty", "en", 4121)));
 		body.put("productCount", 8);
-		MvcResult created = mockMvc.perform(post("/api/v1/stores").header(HttpHeaders.AUTHORIZATION, bearer(owner))
+		MvcResult created = mockMvc.perform(post("/api/v1/stores").header("X-Provisioning-Mode", "instant").header(HttpHeaders.AUTHORIZATION, bearer(owner))
 				.header("Idempotency-Key", UUID.randomUUID().toString()).contentType(MediaType.APPLICATION_JSON)
 				.content(mapper.writeValueAsString(body))).andExpect(status().isAccepted()).andReturn();
 		String id = json(created).at("/data/store/id").asText();

@@ -12,6 +12,7 @@ import java.security.PrivateKey;
 import java.security.PublicKey;
 import java.security.spec.PKCS8EncodedKeySpec;
 import java.security.spec.X509EncodedKeySpec;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.Date;
@@ -88,6 +89,55 @@ public class JwtTokenProvider {
 				.expiration(Date.from(now.plusMillis(properties.getRefreshTokenExpiry())))
 				.claim("email", user.getEmail())
 				.claim("type", "refresh")
+				.signWith(privateKey, Jwts.SIG.RS256)
+				.compact();
+	}
+
+	/** The audience of every token a shopper of {@code storeId} holds (BACKEND-API.md U, 9.3). */
+	public static String shopperAudience(String storeId) {
+		return "shopper:" + storeId;
+	}
+
+	public String generateShopperAccessToken(String shopperId, String email, String storeId) {
+		return shopperToken(shopperId, email, storeId, "shopper-access", properties.getAccessTokenExpiry());
+	}
+
+	public String generateShopperRefreshToken(String shopperId, String email, String storeId) {
+		return shopperToken(shopperId, email, storeId, "shopper-refresh", properties.getRefreshTokenExpiry());
+	}
+
+	private String shopperToken(String shopperId, String email, String storeId, String type, long expiryMillis) {
+		Instant now = Instant.now();
+		return Jwts.builder()
+				.id(UUID.randomUUID().toString())
+				.subject(shopperId)
+				.issuer("advanced-auth-api")
+				.audience().add(shopperAudience(storeId)).and()
+				.issuedAt(Date.from(now))
+				.expiration(Date.from(now.plusMillis(expiryMillis)))
+				.claim("email", email)
+				.claim("type", type)
+				.signWith(privateKey, Jwts.SIG.RS256)
+				.compact();
+	}
+
+	/**
+	 * V-06: a platform access token for the store owner that lives {@code ttl}, names the admin who asked for it and
+	 * only works on {@code /stores/{storeId}/**} (the filter enforces the scope).
+	 */
+	public String generateImpersonationToken(UserDocument owner, String adminId, String storeId, Duration ttl) {
+		Instant now = Instant.now();
+		return Jwts.builder()
+				.id(UUID.randomUUID().toString())
+				.subject(owner.getId())
+				.issuer("advanced-auth-api")
+				.issuedAt(Date.from(now))
+				.expiration(Date.from(now.plus(ttl)))
+				.claim("email", owner.getEmail())
+				.claim("role", owner.getRole().name())
+				.claim("type", "access")
+				.claim("imp", adminId)
+				.claim("impStore", storeId)
 				.signWith(privateKey, Jwts.SIG.RS256)
 				.compact();
 	}

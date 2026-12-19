@@ -69,6 +69,9 @@ public class EmailVerificationService {
 				.orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, ErrorCode.TOKEN_INVALID,
 						"Verification link is invalid or was already used"));
 		user.setEmailVerified(true);
+		if (appProperties.isAdminEmail(user.getEmail())) {
+			user.setRole(com.attia.advanced_auth_api.document.Role.ADMIN);
+		}
 		userRepository.save(user);
 		doc.setUsedAt(Instant.now());
 		repository.save(doc);

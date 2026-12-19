@@ -9,4 +9,6 @@ public interface StoreRepository extends MongoRepository<StoreDocument, String> 
 	boolean existsByDomainKey(String domainKey);
 
 	Optional<StoreDocument> findBySlug(String slug);
+
+	Optional<StoreDocument> findByDomainKey(String domainKey);
 }

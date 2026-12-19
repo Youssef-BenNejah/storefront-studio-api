@@ -13,6 +13,7 @@ import com.attia.advanced_auth_api.exception.ErrorCode;
 import com.attia.advanced_auth_api.repository.RefreshTokenRepository;
 import com.attia.advanced_auth_api.repository.UserRepository;
 import com.attia.advanced_auth_api.store.StoreMembershipLookup;
+import com.attia.advanced_auth_api.twofactor.TwoFactorService;
 import com.attia.advanced_auth_api.util.JwtTokenProvider;
 import com.attia.advanced_auth_api.util.TokenHasher;
 import io.jsonwebtoken.JwtException;
@@ -41,6 +42,7 @@ public class AuthService {
 	private final SessionService sessionService;
 	private final EmailVerificationService emailVerificationService;
 	private final StoreMembershipLookup storeMembershipLookup;
+	private final TwoFactorService twoFactor;
 
 	public AuthService(
 			UserRepository userRepository,
@@ -52,7 +54,8 @@ public class AuthService {
 			AuditService auditService,
 			SessionService sessionService,
 			EmailVerificationService emailVerificationService,
-			StoreMembershipLookup storeMembershipLookup) {
+			StoreMembershipLookup storeMembershipLookup,
+			TwoFactorService twoFactor) {
 		this.userRepository = userRepository;
 		this.refreshTokenRepository = refreshTokenRepository;
 		this.passwordEncoder = passwordEncoder;
@@ -63,6 +66,7 @@ public class AuthService {
 		this.sessionService = sessionService;
 		this.emailVerificationService = emailVerificationService;
 		this.storeMembershipLookup = storeMembershipLookup;
+		this.twoFactor = twoFactor;
 	}
 
 	public UserResponse register(RegisterRequest request, String ipAddress, String userAgent) {
@@ -102,11 +106,45 @@ public class AuthService {
 			auditService.log(user.getId(), AuditAction.LOGIN_FAILED, ipAddress, userAgent);
 			throw new ApiException(HttpStatus.UNAUTHORIZED, ErrorCode.BAD_CREDENTIALS, "Invalid credentials");
 		}
+		if (user.isTwoFactorEnabled()) {
+			// A-02: the password was right; no session until the second factor (A-17)
+			return AuthResult.builder().challengeToken(twoFactor.newChallenge(user.getId())).build();
+		}
 		resetFailedAttempts(user);
+		return issueSession(user, ipAddress, userAgent);
+	}
+
+	/** A-17: the second step of a login that answered {@code twoFactorRequired}. */
+	public AuthResult completeTwoFactorLogin(String challengeToken, String code, String recoveryCode,
+			String ipAddress, String userAgent) {
+		UserDocument user = twoFactor.userOfChallenge(challengeToken);
+		if (!user.isEnabled() || !user.isTwoFactorEnabled()) {
+			throw new ApiException(HttpStatus.UNAUTHORIZED, ErrorCode.TWO_FACTOR_INVALID,
+					"The sign-in expired, start again");
+		}
+		unlockIfExpired(user);
+		if (user.isLocked()) {
+			throw new ApiException(HttpStatus.LOCKED, ErrorCode.ACCOUNT_LOCKED, "Account is locked",
+					secondsUntil(user.getLockExpiresAt()));
+		}
+		try {
+			twoFactor.verifySecondFactor(user, code, recoveryCode);
+		} catch (ApiException ex) {
+			handleFailedLogin(user);
+			auditService.log(user.getId(), AuditAction.LOGIN_FAILED, ipAddress, userAgent);
+			throw ex;
+		}
+		// verifySecondFactor changed the user document (replay guard, used recovery code): saving the copy loaded
+		// before would put the old values back, so reload first
+		UserDocument fresh = userRepository.findById(user.getId()).orElse(user);
+		resetFailedAttempts(fresh);
+		return issueSession(fresh, ipAddress, userAgent);
+	}
+
+	private AuthResult issueSession(UserDocument user, String ipAddress, String userAgent) {
 		String accessToken = jwtTokenProvider.generateAccessToken(user);
 		String refreshToken = jwtTokenProvider.generateRefreshToken(user);
-		Instant now = Instant.now();
-		saveRefreshToken(user, refreshToken, UUID.randomUUID().toString(), now, ipAddress, userAgent);
+		saveRefreshToken(user, refreshToken, UUID.randomUUID().toString(), Instant.now(), ipAddress, userAgent);
 		auditService.log(user.getId(), AuditAction.LOGIN, ipAddress, userAgent);
 		return AuthResult.builder()
 				.accessToken(accessToken)
@@ -259,6 +297,7 @@ public class AuthService {
 				.fullName(user.getFullName())
 				.role(user.getRole())
 				.emailVerified(user.isEmailVerified())
+				.twoFactorEnabled(user.isTwoFactorEnabled())
 				.createdAt(user.getCreatedAt())
 				.stores(storeMembershipLookup.membershipsFor(user.getId()))
 				.build();

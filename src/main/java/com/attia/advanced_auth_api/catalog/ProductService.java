@@ -74,6 +74,20 @@ public class ProductService {
 	private final AuditService audit;
 	private final ObjectMapper mapper;
 
+	private com.attia.advanced_auth_api.webhook.WebhookService webhooks;
+
+	/** Outbound webhooks (R-30); optional so the service also works without the webhook module. */
+	@org.springframework.beans.factory.annotation.Autowired(required = false)
+	void setWebhooks(com.attia.advanced_auth_api.webhook.WebhookService webhooks) {
+		this.webhooks = webhooks;
+	}
+
+	private void emit(String storeId, String type, java.util.Map<String, Object> data) {
+		if (webhooks != null) {
+			webhooks.emit(storeId, type, data);
+		}
+	}
+
 	public ProductService(ProductRepository products, CategoryRepository categories,
 			StockMovementRepository movements, MediaAssetRepository assets, MediaService media,
 			MongoTemplate mongo, AuditService audit, ObjectMapper mapper) {
@@ -201,6 +215,8 @@ public class ProductService {
 		apply(storeId, product, request);
 		ProductDocument saved = saveUnique(product);
 		audit.logStore(userId, storeId, saved.getId(), AuditAction.PRODUCT_CREATED, ip, agent);
+		emit(storeId, "product.created", java.util.Map.of("productId", saved.getId(), "slug", String.valueOf(saved
+				.getSlug())));
 		return saved;
 	}
 
@@ -211,6 +227,7 @@ public class ProductService {
 		apply(storeId, product, request);
 		ProductDocument saved = saveUnique(product);
 		audit.logStore(userId, storeId, saved.getId(), AuditAction.PRODUCT_UPDATED, ip, agent);
+		emit(storeId, "product.updated", java.util.Map.of("productId", saved.getId()));
 		return saved;
 	}
 
@@ -228,6 +245,7 @@ public class ProductService {
 		apply(storeId, product, merged);
 		ProductDocument saved = saveUnique(product);
 		audit.logStore(userId, storeId, saved.getId(), AuditAction.PRODUCT_UPDATED, ip, agent);
+		emit(storeId, "product.updated", java.util.Map.of("productId", saved.getId()));
 		return saved;
 	}
 
@@ -257,6 +275,7 @@ public class ProductService {
 			softDelete(product);
 		}
 		audit.logStore(userId, storeId, product.getId(), AuditAction.PRODUCT_DELETED, ip, agent);
+		emit(storeId, "product.deleted", java.util.Map.of("productId", product.getId()));
 	}
 
 	/** Frees the slug and sku for re-use while keeping the row (orders keep their own line snapshot). */

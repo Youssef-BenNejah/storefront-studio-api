@@ -68,7 +68,7 @@ class StoreApiIT extends IntegrationTestBase {
 	}
 
 	private ResultActions create(Account account, ObjectNode body, String key) throws Exception {
-		return mockMvc.perform(post("/api/v1/stores").header(HttpHeaders.AUTHORIZATION, bearer(account))
+		return mockMvc.perform(post("/api/v1/stores").header("X-Provisioning-Mode", "instant").header(HttpHeaders.AUTHORIZATION, bearer(account))
 				.header("Idempotency-Key", key).contentType(MediaType.APPLICATION_JSON)
 				.content(mapper.writeValueAsString(body)));
 	}
@@ -329,7 +329,7 @@ class StoreApiIT extends IntegrationTestBase {
 		ObjectNode badDesign = storeBody("Bad Design", unique("design") + ".com");
 		((ObjectNode) badDesign.get("design")).put("stylePreset", "gothic");
 		create(user, badDesign, UUID.randomUUID().toString()).andExpect(status().isBadRequest());
-		mockMvc.perform(post("/api/v1/stores").header(HttpHeaders.AUTHORIZATION, bearer(user))
+		mockMvc.perform(post("/api/v1/stores").header("X-Provisioning-Mode", "instant").header(HttpHeaders.AUTHORIZATION, bearer(user))
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(mapper.writeValueAsString(storeBody("No Key", unique("nokey") + ".com"))))
 				.andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("BAD_REQUEST"));

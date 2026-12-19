@@ -34,6 +34,15 @@ public class UserDocument {
 	@Default
 	private int failedAttempts = 0;
 	private Instant lockExpiresAt;
+	/** TOTP (A-14..A-18). The secrets are AES-GCM encrypted with {@code AppSecrets}. */
+	private boolean twoFactorEnabled;
+	private String twoFactorSecretEnc;
+	private String twoFactorPendingSecretEnc;
+	/** The last accepted 30 s step, so one code cannot be replayed. */
+	private long twoFactorLastStep;
+	/** SHA-256 hashes of the unused recovery codes. */
+	@Default
+	private java.util.List<String> recoveryCodeHashes = new java.util.ArrayList<>();
 	@CreatedDate
 	private Instant createdAt;
 	@LastModifiedDate

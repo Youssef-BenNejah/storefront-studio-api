@@ -28,11 +28,18 @@ app:
   env: ${APP_ENV}
   port: ${APP_PORT}
   frontend-base-url: ${FRONTEND_BASE_URL:http://localhost:8081}
+  # encrypts TOTP secrets and signs short-lived tokens; falls back to the JWT private key when empty
+  secret-key: ${APP_SECRET_KEY:}
   commit: ${APP_COMMIT:unknown}
   demo-mode: ${DEMO_MODE:false}
+  # comma-separated; a verified account with one of these addresses is a platform administrator (V-01 .. V-12)
+  admin-emails: ${ADMIN_EMAILS:}
 
 server:
   port: ${APP_PORT}
+  tomcat:
+    # the storefront filters use option[Size]=M and selections[size]=M, which browsers send unencoded
+    relaxed-query-chars: "[,]"
   compression:
     enabled: true
     mime-types: application/json

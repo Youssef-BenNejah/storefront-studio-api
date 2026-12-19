@@ -22,6 +22,11 @@ public class AuditLogDocument {
 	private String userId;
 	private String storeId;
 	private String targetId;
+	/** {@code USER} (default, the platform accounts), {@code SHOPPER} or {@code SYSTEM}. */
+	private String actorType;
+	private String targetType;
+	/** Free-form detail of the action (never secrets or personal data beyond ids). */
+	private java.util.Map<String, Object> meta;
 	private AuditAction action;
 	private String ipAddress;
 	private String userAgent;

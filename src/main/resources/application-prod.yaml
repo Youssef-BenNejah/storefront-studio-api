@@ -1,0 +1,6 @@
+# Production hardening (phase 6, BACKEND-API.md section 9.3): the API docs are not served at all.
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
