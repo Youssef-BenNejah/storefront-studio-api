@@ -62,7 +62,7 @@ public class EventService {
 		for (int i = 0; i < batch.events().size(); i++) {
 			EventIn in = batch.events().get(i);
 			docs.add(AnalyticsEventDocument.builder().storeId(store.getId()).type(in.type()).sessionId(batch
-					.sessionId()).path(in.path()).productId(in.productId()).value(in.value())
+					.sessionId()).path(cleanPath(in.path())).productId(in.productId()).value(in.value())
 					// the referrer belongs to the visit's first event only
 					.referrer(i == 0 ? referrer : null).device(device).at(at(in.at(), now)).build());
 		}
@@ -132,6 +132,24 @@ public class EventService {
 			return "tablet";
 		}
 		return ua.contains("mobi") || ua.contains("iphone") || ua.contains("android") ? "mobile" : "desktop";
+	}
+
+	/**
+	 * Pages are counted by path only. A query string can carry a signed order link or a search the shopper typed,
+	 * neither of which belongs in the analytics store.
+	 */
+	public static String cleanPath(String path) {
+		if (path == null) {
+			return null;
+		}
+		int cut = path.length();
+		for (char c : new char[] {'?', '#'}) {
+			int i = path.indexOf(c);
+			if (i >= 0 && i < cut) {
+				cut = i;
+			}
+		}
+		return path.substring(0, cut);
 	}
 
 	/** Only the host of a referring page is kept (no path, no query, no fragment). */

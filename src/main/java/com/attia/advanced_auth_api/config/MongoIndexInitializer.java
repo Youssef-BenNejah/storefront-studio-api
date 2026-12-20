@@ -106,6 +106,17 @@ public class MongoIndexInitializer {
 				.on("status", Sort.Direction.ASC).named("products_store_category_status"));
 		products.createIndex(new Index().on("storeId", Sort.Direction.ASC).on("stock", Sort.Direction.ASC)
 				.named("products_store_stock"));
+		// storefront listing: one index per sort, all led by the equality fields and categoryId so a $in over
+		// the visible categories can merge-sort straight off the index
+		for (Object[] sort : new Object[][] { { "_id", 1, "id" }, { "price", 1, "price_asc" }, { "price", -1, "price_desc" },
+				{ "rating", -1, "rating" } }) {
+			Index index = new Index().on("storeId", Sort.Direction.ASC).on("deletedAt", Sort.Direction.ASC)
+					.on("status", Sort.Direction.ASC).on("categoryId", Sort.Direction.ASC);
+			if (!"_id".equals(sort[0])) {
+				index = index.on((String) sort[0], (int) sort[1] == 1 ? Sort.Direction.ASC : Sort.Direction.DESC);
+			}
+			products.createIndex(index.on("_id", Sort.Direction.ASC).named("products_listing_" + sort[2]));
+		}
 
 		IndexOperations discounts = mongoTemplate.indexOps(DiscountDocument.class);
 		discounts.createIndex(new Index().on("storeId", Sort.Direction.ASC).on("code", Sort.Direction.ASC).unique()

@@ -48,11 +48,15 @@ class ImageProcessorTest {
 				"image/png", false);
 		assertThat(p.sm().width()).isEqualTo(320);
 		assertThat(p.sm().height()).isEqualTo(160);
-		assertThat(p.md().width()).isEqualTo(800);
-		assertThat(p.lg().width()).isEqualTo(1600);
+		assertThat(p.md().width()).isEqualTo(960);
+		assertThat(p.lg().width()).isEqualTo(1920);
+		assertThat(p.variants().stream().map(ImageProcessor.Encoded::width).toList())
+				.containsExactly(320, 640, 960, 1280, 1920);
 		ImageProcessor.Processed small = processor.process(image("png", 100, 40, BufferedImage.TYPE_INT_RGB),
 				"image/png", false);
 		assertThat(small.lg().width()).isEqualTo(100);
+		assertThat(small.variants()).hasSize(1);
+		assertThat(small.placeholder()).startsWith("data:image/jpeg;base64,");
 	}
 
 	@Test

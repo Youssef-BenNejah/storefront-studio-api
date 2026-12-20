@@ -593,7 +593,17 @@ class CatalogApiIT extends IntegrationTestBase {
 				.andExpect(header().string(HttpHeaders.CACHE_CONTROL, org.hamcrest.Matchers.containsString("immutable")))
 				.andReturn().getResponse().getContentAsByteArray();
 		BufferedImage md = ImageIO.read(new java.io.ByteArrayInputStream(served));
-		assertThat(md.getWidth()).isEqualTo(800);
+		assertThat(md.getWidth()).isEqualTo(960);
+		// responsive sizes: every step below the photo's width, then the photo itself; never an upscale
+		assertThat(asset.at("/sizes").findValues("w").stream().map(JsonNode::asInt).toList())
+				.containsExactly(320, 640, 960, 1200);
+		assertThat(asset.at("/placeholder").asText()).startsWith("data:image/jpeg;base64,");
+		assertThat(asset.at("/dominant").asText()).matches("#[0-9a-f]{6}");
+		String w640 = asset.at("/sizes/1/url").asText();
+		mockMvc.perform(get(w640.substring(w640.indexOf("/media/")))).andExpect(status().isOk());
+		// the untouched original is kept, but is not a public file
+		mockMvc.perform(get("/media/" + shop.id() + "/" + asset.get("id").asText() + "/orig.png"))
+				.andExpect(status().isNotFound());
 		mockMvc.perform(get("/media/" + shop.id() + "/" + asset.get("id").asText() + "/../../etc/passwd"))
 				.andExpect(status().is4xxClientError());
 		mockMvc.perform(get("/media/" + shop.id() + "/" + asset.get("id").asText() + "/huge.png"))

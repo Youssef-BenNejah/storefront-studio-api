@@ -130,6 +130,32 @@ public class StoreDesignController {
 				patch, ip(http), http.getHeader(HttpHeaders.USER_AGENT))));
 	}
 
+	@lombok.Data
+	public static class ThemeModeRequest {
+		private String darkMode;
+	}
+
+	/** Q-10 */
+	@PutMapping("/sections")
+	public ResponseEntity<ApiResponse<PublishResult>> sections(@PathVariable String storeId,
+			@RequestBody java.util.List<DesignConfig.Section> sections, Authentication authentication,
+			HttpServletRequest http) {
+		AuthenticatedUser user = user(authentication);
+		StoreAccess granted = access.require(storeId, user.getId(), StoreRole.MANAGER);
+		return ResponseEntity.ok(ApiResponse.success("Published", design.patchSections(granted.store(),
+				user.getId(), sections, ip(http), http.getHeader(HttpHeaders.USER_AGENT))));
+	}
+
+	/** Q-11 */
+	@PatchMapping("/theme-mode")
+	public ResponseEntity<ApiResponse<PublishResult>> themeMode(@PathVariable String storeId,
+			@RequestBody ThemeModeRequest request, Authentication authentication, HttpServletRequest http) {
+		AuthenticatedUser user = user(authentication);
+		StoreAccess granted = access.require(storeId, user.getId(), StoreRole.MANAGER);
+		return ResponseEntity.ok(ApiResponse.success("Published", design.patchThemeMode(granted.store(),
+				user.getId(), request.getDarkMode(), ip(http), http.getHeader(HttpHeaders.USER_AGENT))));
+	}
+
 	private static AuthenticatedUser user(Authentication authentication) {
 		return (AuthenticatedUser) authentication.getPrincipal();
 	}

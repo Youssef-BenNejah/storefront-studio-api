@@ -46,6 +46,7 @@ import java.math.RoundingMode;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
@@ -118,6 +119,7 @@ public class OrderService {
 	private final MediaService media;
 	private final AppProperties app;
 	private final ObjectMapper mapper;
+	private final com.attia.advanced_auth_api.util.AppSecrets secrets;
 
 	private com.attia.advanced_auth_api.webhook.WebhookService webhooks;
 
@@ -136,7 +138,9 @@ public class OrderService {
 	public OrderService(OrderRepository orders, ProductRepository products, DiscountRepository discounts,
 			CustomerRepository customers, IdempotencyRepository idempotency, PricingService pricing,
 			MongoTemplate mongo, MailService mail, AuditService audit, MediaService media, AppProperties app,
-			ObjectMapper mapper, NotificationService notifications) {
+			ObjectMapper mapper, NotificationService notifications,
+			com.attia.advanced_auth_api.util.AppSecrets secrets) {
+		this.secrets = secrets;
 		this.notifications = notifications;
 		this.orders = orders;
 		this.products = products;
@@ -995,7 +999,35 @@ public class OrderService {
 	}
 
 	public String trackingUrl(StoreDocument store, OrderDocument order) {
-		return app.getFrontendBaseUrl() + "/site/" + store.getId() + "/order/" + order.getNumber().substring(1);
+		return app.getFrontendBaseUrl() + "/site/" + store.getId() + "/order/" + order.getNumber().substring(1)
+				+ "?token=" + lookupToken(store.getId(), order);
+	}
+
+	private static final String LINK_LABEL = "order-link";
+
+	/** T-32: a signed, 30-day link token for one order (it is e-mailed with the confirmation). */
+	public String lookupToken(String storeId, OrderDocument order) {
+		return secrets.sign(LINK_LABEL, storeId + ":" + order.getId() + ":"
+				+ Instant.now().plus(Duration.ofDays(30)).getEpochSecond());
+	}
+
+	/** T-32: the order a valid, unexpired token of {@code storeId} points at; 404 otherwise. */
+	public OrderDocument lookupByToken(String storeId, String token) {
+		String payload = token == null ? null : secrets.verify(LINK_LABEL, token);
+		String[] parts = payload == null ? new String[0] : payload.split(":");
+		try {
+			if (parts.length == 3 && parts[0].equals(storeId) && Long.parseLong(parts[2]) >= Instant.now()
+					.getEpochSecond()) {
+				return orders.findByStoreIdAndId(storeId, parts[1]).orElseThrow(OrderService::tokenInvalid);
+			}
+		} catch (NumberFormatException ex) {
+			// falls through to the 404 below
+		}
+		throw tokenInvalid();
+	}
+
+	private static ApiException tokenInvalid() {
+		return new ApiException(HttpStatus.NOT_FOUND, ErrorCode.NOT_FOUND, "Order not found");
 	}
 
 	public PlacedOrder placedView(StoreDocument store, OrderDocument o) {

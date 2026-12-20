@@ -44,7 +44,12 @@ public final class StorefrontDtos {
 			String image, long productCount) {
 	}
 
-	public record PublicImage(String url, ArtDescriptor art, String alt) {
+	/**
+	 * {@code srcset} is ready for the {@code srcset} attribute (empty for remote photos and generated art);
+	 * {@code width} and {@code height} are the photo's, so the page can reserve its space.
+	 */
+	public record PublicImage(String url, ArtDescriptor art, String alt, Integer width, Integer height,
+			String srcset, String placeholder, String dominant) {
 	}
 
 	public record CategoryRef(String slug, String name) {

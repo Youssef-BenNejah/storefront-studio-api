@@ -10,6 +10,7 @@ import com.attia.advanced_auth_api.media.MediaDtos.MediaView;
 import com.attia.advanced_auth_api.media.MediaDtos.Variants;
 import com.attia.advanced_auth_api.service.AuditService;
 import com.attia.advanced_auth_api.service.RateLimitService;
+import com.attia.advanced_auth_api.util.AppSecrets;
 import java.net.URI;
 import java.security.MessageDigest;
 import java.time.Duration;
@@ -46,10 +47,11 @@ public class MediaService {
 	private final RemoteImageFetcher fetcher;
 	private final MongoTemplate mongo;
 	private final AuditService audit;
+	private final AppSecrets secrets;
 
 	public MediaService(MediaAssetRepository assets, MediaStorage storage, ImageProcessor processor,
 			MediaProperties properties, RateLimitService rateLimit, UrlGuard urlGuard,
-			RemoteImageFetcher fetcher, MongoTemplate mongo, AuditService audit) {
+			RemoteImageFetcher fetcher, MongoTemplate mongo, AuditService audit, AppSecrets secrets) {
 		this.assets = assets;
 		this.storage = storage;
 		this.processor = processor;
@@ -59,6 +61,7 @@ public class MediaService {
 		this.fetcher = fetcher;
 		this.mongo = mongo;
 		this.audit = audit;
+		this.secrets = secrets;
 	}
 
 	public MediaView upload(String storeId, String userId, byte[] bytes, String declaredType, String filename,
@@ -68,7 +71,7 @@ public class MediaService {
 			throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, ErrorCode.RATE_LIMITED,
 					"Too many uploads, try again later", wait.getAsLong());
 		}
-		return store(storeId, userId, bytes, declaredType, filename, kind, alt, cropSquare, ip, agent);
+		return store(storeId, userId, bytes, declaredType, filename, kind, alt, cropSquare, ip, agent, null);
 	}
 
 	public MediaView importUrl(String storeId, String userId, String url, String kind, String alt, String ip,
@@ -81,11 +84,11 @@ public class MediaService {
 		}
 		RemoteImageFetcher.Fetched fetched = fetcher.fetch(uri, properties.getMaxBytes());
 		String name = uri.getPath() == null ? "remote" : uri.getPath().substring(uri.getPath().lastIndexOf('/') + 1);
-		return store(storeId, userId, fetched.data(), fetched.contentType(), name, kind, alt, false, ip, agent);
+		return store(storeId, userId, fetched.data(), fetched.contentType(), name, kind, alt, false, ip, agent, null);
 	}
 
 	private MediaView store(String storeId, String userId, byte[] bytes, String declaredType, String filename,
-			String kind, String alt, boolean cropSquare, String ip, String agent) {
+			String kind, String alt, boolean cropSquare, String ip, String agent, String presetId) {
 		String safeKind = kind == null || kind.isBlank() ? "other" : kind.trim().toLowerCase();
 		if (!KINDS.contains(safeKind)) {
 			throw new ApiException(HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION_FAILED,
@@ -98,12 +101,18 @@ public class MediaService {
 			throw tooLarge();
 		}
 		Processed processed = processor.process(bytes, declaredType, cropSquare);
-		String id = new ObjectId().toHexString();
+		String id = presetId != null ? presetId : new ObjectId().toHexString();
 		String prefix = storeId + "/" + id + "/";
 		put(prefix, "orig", processed.original());
 		put(prefix, "sm", processed.sm());
 		put(prefix, "md", processed.md());
 		put(prefix, "lg", processed.lg());
+		List<MediaAssetDocument.Variant> variants = new java.util.ArrayList<>();
+		for (Encoded v : processed.variants()) {
+			put(prefix, "w" + v.width(), v);
+			variants.add(new MediaAssetDocument.Variant(v.width(), v.height(), path(prefix, "w" + v.width(), v),
+					v.data().length));
+		}
 		MediaAssetDocument saved = assets.save(MediaAssetDocument.builder()
 				.id(id)
 				.storeId(storeId)
@@ -119,10 +128,95 @@ public class MediaService {
 				.sm(path(prefix, "sm", processed.sm()))
 				.md(path(prefix, "md", processed.md()))
 				.lg(path(prefix, "lg", processed.lg()))
+				.variants(variants)
+				.placeholder(processed.placeholder())
+				.dominant(processed.dominant())
 				.createdBy(userId)
 				.build());
 		audit.logStore(userId, storeId, id, AuditAction.MEDIA_UPLOADED, ip, agent);
 		return view(saved);
+	}
+
+
+	// ------------------------------------------------------------------ J-02 / J-03 / J-05
+
+	private static final String UPLOAD_LABEL = "media-upload";
+	private static final List<String> UPLOAD_TYPES = List.of("image/png", "image/jpeg", "image/webp",
+			"image/svg+xml", "image/gif");
+
+	public record Presigned(String assetId, String uploadUrl, String method, java.util.Map<String, String> headers,
+			java.time.Instant expiresAt) {
+	}
+
+	/** J-02: a short-lived signed PUT url. Bytes go to {@code pending/} until J-03 confirms them. */
+	public Presigned presign(String storeId, String userId, String filename, String mime, long bytes, String kind) {
+		if (mime == null || !UPLOAD_TYPES.contains(mime)) {
+			throw new ApiException(HttpStatus.UNSUPPORTED_MEDIA_TYPE, ErrorCode.UNSUPPORTED_MEDIA,
+					"mime must be one of " + String.join(", ", UPLOAD_TYPES));
+		}
+		if (bytes <= 0 || bytes > properties.getMaxBytes()) {
+			throw tooLarge();
+		}
+		String safeKind = kind == null || kind.isBlank() ? "other" : kind.trim().toLowerCase();
+		if (!KINDS.contains(safeKind)) {
+			throw new ApiException(HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION_FAILED,
+					"kind must be one of " + String.join(", ", KINDS));
+		}
+		String id = new ObjectId().toHexString();
+		storage.put("pending/" + storeId + "/" + id + "/meta", (safeKind + "\n" + mime + "\n" + userId + "\n"
+				+ cleanName(filename)).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+		java.time.Instant expires = java.time.Instant.now().plusSeconds(15 * 60);
+		String token = secrets.sign(UPLOAD_LABEL, storeId + ":" + id + ":" + expires.getEpochSecond() + ":" + bytes);
+		return new Presigned(id, properties.getBaseUrl() + "/api/v1/media/uploads/" + id + "?token=" + token,
+				"PUT", java.util.Map.of("Content-Type", mime), expires);
+	}
+
+	/** The PUT target of the signed url (no sign-in: the signature is the credential). */
+	public void acceptUpload(String assetId, String token, byte[] body) {
+		String payload = token == null ? null : secrets.verify(UPLOAD_LABEL, token);
+		String[] parts = payload == null ? new String[0] : payload.split(":");
+		if (parts.length != 4 || !parts[1].equals(assetId) || Long.parseLong(parts[2]) < java.time.Instant.now()
+				.getEpochSecond()) {
+			throw new ApiException(HttpStatus.FORBIDDEN, ErrorCode.FORBIDDEN, "The upload link is invalid or expired");
+		}
+		if (storage.get("pending/" + parts[0] + "/" + assetId + "/meta").isEmpty()) {
+			throw notFound();
+		}
+		if (body == null || body.length == 0 || body.length > Long.parseLong(parts[3])
+				|| body.length > properties.getMaxBytes()) {
+			throw new ApiException(HttpStatus.PAYLOAD_TOO_LARGE, ErrorCode.PAYLOAD_TOO_LARGE,
+					"The upload is empty or larger than announced");
+		}
+		storage.put("pending/" + parts[0] + "/" + assetId + "/data", body);
+	}
+
+	/** J-03: validates, re-encodes and publishes the uploaded bytes under the id that J-02 returned. */
+	public MediaView confirm(String assetId, String storeId, String userId, String alt, String ip, String agent) {
+		if (assets.existsById(assetId)) {
+			return view(find(assetId));
+		}
+		String base = "pending/" + storeId + "/" + assetId + "/";
+		byte[] meta = storage.get(base + "meta").orElseThrow(MediaService::notFound);
+		String[] m = new String(meta, java.nio.charset.StandardCharsets.UTF_8).split("\n", 4);
+		if (m.length < 4 || !m[2].equals(userId)) {
+			throw notFound();
+		}
+		byte[] data = storage.get(base + "data").orElseThrow(() -> new ApiException(HttpStatus.CONFLICT,
+				ErrorCode.CONFLICT, "Nothing was uploaded to the signed url yet"));
+		MediaView view = store(storeId, userId, data, m[1], m[3], m[0], alt, false, ip, agent, assetId);
+		storage.deletePrefix(base);
+		return view;
+	}
+
+	/** J-05: metadata is public only while the asset belongs to a live store. */
+	public MediaView publicView(String assetId) {
+		MediaAssetDocument asset = find(assetId);
+		boolean live = mongo.exists(new Query(Criteria.where("_id").is(new ObjectId(asset.getStoreId()))
+				.and("status").is("live")), "stores");
+		if (!live) {
+			throw notFound();
+		}
+		return view(asset);
 	}
 
 	public Page<MediaView> list(String storeId, String kind, String q, Pageable pageable) {
@@ -184,11 +278,20 @@ public class MediaService {
 		return url != null && url.startsWith("/media/") ? properties.getBaseUrl() + url : url;
 	}
 
+	/** The widths a {@code srcset} can offer, absolute URLs, smallest first. */
+	public List<MediaDtos.Size> sizes(MediaAssetDocument a) {
+		if (a.getVariants() == null) {
+			return List.of();
+		}
+		return a.getVariants().stream().map(v -> new MediaDtos.Size(v.getW(), v.getH(), absolute(v.getUrl())))
+				.toList();
+	}
+
 	public MediaView view(MediaAssetDocument a) {
 		return new MediaView(a.getId(), a.getStoreId(), a.getKind(), a.getName(), absolute(a.getUrl()),
 				a.getWidth(), a.getHeight(), a.getBytes(), a.getMime(),
 				new Variants(absolute(a.getSm()), absolute(a.getMd()), absolute(a.getLg())), a.getAlt(),
-				a.getCreatedAt());
+				a.getCreatedAt(), sizes(a), a.getPlaceholder(), a.getDominant());
 	}
 
 	private void put(String prefix, String name, Encoded file) {

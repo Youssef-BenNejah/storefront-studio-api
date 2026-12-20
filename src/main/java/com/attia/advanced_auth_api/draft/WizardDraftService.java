@@ -5,6 +5,7 @@ import com.attia.advanced_auth_api.exception.ErrorCode;
 import com.attia.advanced_auth_api.exception.FieldIssue;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -23,11 +24,59 @@ public class WizardDraftService {
 	private static final int MAX_BYTES = 2_500_000;
 	private static final int MAX_DEPTH = 12;
 
+	private static final int HISTORY_KEEP = 20;
+
 	private final WizardDraftRepository repository;
+	private final WizardDraftSnapshotRepository history;
 	private final ObjectMapper mapper = new ObjectMapper();
 
-	public WizardDraftService(WizardDraftRepository repository) {
+	public WizardDraftService(WizardDraftRepository repository, WizardDraftSnapshotRepository history) {
 		this.repository = repository;
+		this.history = history;
+	}
+
+	public record HistoryEntry(String id, Instant savedAt, int step, String name) {
+	}
+
+	/** D-04: the last 20 different auto-saves, newest first. */
+	public List<HistoryEntry> history(String userId) {
+		return history.findByUserIdOrderBySavedAtDesc(userId).stream().map(h -> new HistoryEntry(h.getId(),
+				h.getSavedAt(), h.getStep(), nameOf(h.getData()))).toList();
+	}
+
+	/** Makes an earlier auto-save the current draft again (the state it replaces is kept in the history). */
+	public Map<String, Object> restore(String userId, String snapshotId) {
+		WizardDraftSnapshot snap = history.findByIdAndUserId(snapshotId, userId).orElseThrow(
+				() -> new ApiException(HttpStatus.NOT_FOUND, ErrorCode.NOT_FOUND, "That auto-save does not exist"));
+		Map<String, Object> body = new LinkedHashMap<>(snap.getData());
+		body.put("step", snap.getStep());
+		save(userId, body);
+		return current(userId);
+	}
+
+	private static String nameOf(Map<String, Object> data) {
+		if (data != null && data.get("identity") instanceof Map<?, ?> identity
+				&& identity.get("name") instanceof String name) {
+			return name;
+		}
+		return "";
+	}
+
+	private void snapshot(String userId, WizardDraftDocument previous) {
+		if (previous == null || previous.getData() == null) {
+			return;
+		}
+		List<WizardDraftSnapshot> all = history.findByUserIdOrderBySavedAtDesc(userId);
+		if (!all.isEmpty() && previous.getData().equals(all.get(0).getData())
+				&& previous.getStep() == all.get(0).getStep()) {
+			return;
+		}
+		history.save(WizardDraftSnapshot.builder().userId(userId).step(previous.getStep())
+				.data(previous.getData()).savedAt(Instant.now()).build());
+		List<WizardDraftSnapshot> newest = history.findByUserIdOrderBySavedAtDesc(userId);
+		if (newest.size() > HISTORY_KEEP) {
+			history.deleteAll(newest.subList(HISTORY_KEEP, newest.size()));
+		}
 	}
 
 	/** @return the stored wizard data plus {@code step} */
@@ -84,6 +133,10 @@ public class WizardDraftService {
 		}
 		WizardDraftDocument draft = repository.findByUserId(userId)
 				.orElseGet(() -> WizardDraftDocument.builder().userId(userId).build());
+		boolean changed = draft.getData() != null && (!draft.getData().equals(data) || draft.getStep() != step);
+		if (changed) {
+			snapshot(userId, draft);
+		}
 		draft.setData(data);
 		draft.setStep(step);
 		repository.save(draft);
@@ -91,6 +144,7 @@ public class WizardDraftService {
 
 	public void discard(String userId) {
 		repository.deleteByUserId(userId);
+		history.deleteByUserId(userId);
 	}
 
 	/** Mongo rejects keys with dots or a leading dollar sign; also bounds the nesting depth. */

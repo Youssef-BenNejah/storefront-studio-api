@@ -194,6 +194,95 @@ public class ProductController {
 				"Gallery updated", HttpStatus.OK);
 	}
 
+	public record ImportResult(int rows, int created, boolean dryRun, List<Map<String, Object>> errors) {
+	}
+
+	/** M-11: CSV import (same columns as the export). {@code dryRun=true} only checks the rows. */
+	@PostMapping(value = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+	public ResponseEntity<ApiResponse<ImportResult>> importCsv(@PathVariable String storeId,
+			@org.springframework.web.bind.annotation.RequestPart("file") org.springframework.web.multipart.MultipartFile file,
+			@RequestParam(name = "dryRun", defaultValue = "false") boolean dryRun, Authentication authentication,
+			HttpServletRequest http) throws java.io.IOException {
+		AuthenticatedUser user = user(authentication);
+		access.require(storeId, user.getId(), StoreRole.MANAGER);
+		if (file.isEmpty() || file.getSize() > 2_000_000) {
+			throw new com.attia.advanced_auth_api.exception.ApiException(HttpStatus.BAD_REQUEST,
+					com.attia.advanced_auth_api.exception.ErrorCode.VALIDATION_FAILED,
+					"file: send a CSV of at most 2 MB");
+		}
+		List<Map<String, String>> rows = ProductCsv.parse(new String(file.getBytes(),
+				java.nio.charset.StandardCharsets.UTF_8));
+		if (rows.size() > 500) {
+			throw new com.attia.advanced_auth_api.exception.ApiException(HttpStatus.BAD_REQUEST,
+					com.attia.advanced_auth_api.exception.ErrorCode.VALIDATION_FAILED, "file: at most 500 rows");
+		}
+		Map<String, String> byName = new HashMap<>();
+		categories.findByStoreIdOrderByPositionAsc(storeId).forEach(c -> byName.put(c.getName().toLowerCase(
+				java.util.Locale.ROOT), c.getId()));
+		List<Map<String, Object>> errors = new java.util.ArrayList<>();
+		java.util.Set<String> seenSkus = new java.util.HashSet<>();
+		java.util.Set<String> seenSlugs = new java.util.HashSet<>();
+		int created = 0;
+		int line = 1;
+		for (Map<String, String> row : rows) {
+			line++;
+			try {
+				ProductRequest r = new ProductRequest();
+				r.setTitle(row.getOrDefault("title", ""));
+				String slug = row.getOrDefault("slug", "");
+				r.setSlug(slug.isBlank() ? r.getTitle().toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9]+",
+						"-").replaceAll("(^-|-$)", "") : slug);
+				String sku = row.getOrDefault("sku", "");
+				r.setSku(sku.isBlank() ? "IMP-" + Long.toString(System.nanoTime(), 36).toUpperCase(
+						java.util.Locale.ROOT) + line : sku);
+				r.setStatus(row.getOrDefault("status", "").isBlank() ? "draft" : row.get("status"));
+				r.setPrice(new BigDecimal(row.getOrDefault("price", "").isBlank() ? "-1" : row.get("price")));
+				String compare = row.getOrDefault("compareatprice", "");
+				r.setCompareAtPrice(compare.isBlank() ? null : new BigDecimal(compare));
+				r.setStock(Integer.parseInt(row.getOrDefault("stock", "").isBlank() ? "0" : row.get("stock")));
+				r.setDescription(row.getOrDefault("description", ""));
+				String tags = row.getOrDefault("tags", "");
+				r.setTags(tags.isBlank() ? new java.util.ArrayList<>() : new java.util.ArrayList<>(java.util.Arrays
+						.stream(tags.split(";")).map(String::trim).filter(t -> !t.isEmpty()).toList()));
+				String cat = row.getOrDefault("category", "").toLowerCase(java.util.Locale.ROOT);
+				if (!byName.containsKey(cat)) {
+					throw new IllegalArgumentException("category \"" + row.getOrDefault("category", "")
+							+ "\" does not exist");
+				}
+				r.setCategoryId(byName.get(cat));
+				if (r.getTitle().trim().length() < 2 || r.getTitle().length() > 120) {
+					throw new IllegalArgumentException("title: must be between 2 and 120 characters");
+				}
+				if (r.getPrice().signum() < 0) {
+					throw new IllegalArgumentException("price: required and must not be negative");
+				}
+				if (r.getStock() < 0) {
+					throw new IllegalArgumentException("stock: must not be negative");
+				}
+				if (dryRun) {
+					// the real import rejects a taken SKU or slug; the check must say the same
+					if (!products.skuAvailable(storeId, r.getSku(), null).available() || !seenSkus.add(r.getSku())) {
+						throw new IllegalArgumentException("sku: this SKU is already used by another product");
+					}
+					if (!products.slugAvailable(storeId, r.getSlug(), null).available()
+							|| !seenSlugs.add(r.getSlug())) {
+						throw new IllegalArgumentException("slug: this slug is already used by another product");
+					}
+				} else {
+					products.create(storeId, user.getId(), r, ip(http), agent(http));
+				}
+				created++;
+			} catch (com.attia.advanced_auth_api.exception.ApiException ex) {
+				errors.add(Map.of("row", line, "message", ex.getReason() == null ? "invalid row" : ex.getReason()));
+			} catch (RuntimeException ex) {
+				errors.add(Map.of("row", line, "message", ex instanceof NumberFormatException
+						? "price, compareAtPrice and stock must be numbers" : String.valueOf(ex.getMessage())));
+			}
+		}
+		return ResponseEntity.ok(ApiResponse.success(dryRun ? "Checked" : "Imported",
+				new ImportResult(rows.size(), created, dryRun, errors)));
+	}
+
 	@PostMapping("/bulk")
 	public ResponseEntity<ApiResponse<BulkResult>> bulk(@PathVariable String storeId,
 			@RequestBody BulkRequest request, Authentication authentication, HttpServletRequest http) {

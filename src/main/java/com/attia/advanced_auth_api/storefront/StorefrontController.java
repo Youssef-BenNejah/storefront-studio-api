@@ -19,6 +19,7 @@ import java.math.BigDecimal;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -46,6 +47,13 @@ public class StorefrontController {
 		return storefront.resolve(key, domain);
 	}
 
+	/** Resolves the store, then answers from the per-store-version cache or computes it once. */
+	private <T> ResponseEntity<ApiResponse<T>> cached(HttpServletRequest request, String storeKey, String domain,
+			Function<StoreDocument, T> compute) {
+		StoreDocument store = store(storeKey, domain);
+		return cache.cached(request, store.getId(), () -> compute.apply(store));
+	}
+
 	/**
 	 * The published design is what shoppers get. {@code ?preview=<token>} (E-07) swaps in the unpublished design
 	 * the token was signed for; such answers are never cached.
@@ -55,15 +63,15 @@ public class StorefrontController {
 			@RequestParam(name = "preview", required = false) String preview,
 			@RequestHeader(name = "X-Store-Domain", required = false) String domain, HttpServletRequest request) {
 		StoreDocument store = store(storeKey, domain);
-		StoreConfig config = storefront.config(store);
 		if (preview != null && !preview.isBlank()) {
+			StoreConfig config = storefront.config(store);
 			return designAdmin.previewDesign(store.getId(), preview).map(d -> ResponseEntity.ok()
 					.header("Cache-Control", "no-store").body(ApiResponse.success("OK", new StoreConfig(config.id(),
 							config.slug(), config.identity(), d, config.settings(), config.domain(), config.nav(),
 							"preview")))).orElseGet(() -> ResponseEntity.ok().header("Cache-Control", "no-store")
 									.body(ApiResponse.success("OK", config)));
 		}
-		return cache.respond(request, config);
+		return cache.cached(request, store.getId(), () -> storefront.config(store));
 	}
 
 	@GetMapping("/design")
@@ -75,32 +83,32 @@ public class StorefrontController {
 			DesignConfig d = designAdmin.previewDesign(store.getId(), preview).orElseGet(() -> storefront.design(store));
 			return ResponseEntity.ok().header("Cache-Control", "no-store").body(ApiResponse.success("OK", d));
 		}
-		return cache.respond(request, storefront.design(store));
+		return cache.cached(request, store.getId(), () -> storefront.design(store));
 	}
 
 	@GetMapping("/pages/{pageId}")
 	public ResponseEntity<ApiResponse<PageView>> page(@PathVariable String storeKey, @PathVariable String pageId,
 			@RequestHeader(name = "X-Store-Domain", required = false) String domain, HttpServletRequest request) {
-		return cache.respond(request, storefront.page(store(storeKey, domain), pageId));
+		return cached(request, storeKey, domain, s -> storefront.page(s, pageId));
 	}
 
 	@GetMapping("/home")
 	public ResponseEntity<ApiResponse<HomeData>> home(@PathVariable String storeKey,
 			@RequestHeader(name = "X-Store-Domain", required = false) String domain, HttpServletRequest request) {
-		return cache.respond(request, storefront.home(store(storeKey, domain)));
+		return cached(request, storeKey, domain, s -> storefront.home(s));
 	}
 
 	@GetMapping("/categories")
 	public ResponseEntity<ApiResponse<List<PublicCategory>>> categories(@PathVariable String storeKey,
 			@RequestHeader(name = "X-Store-Domain", required = false) String domain, HttpServletRequest request) {
-		return cache.respond(request, storefront.categories(store(storeKey, domain)));
+		return cached(request, storeKey, domain, s -> storefront.categories(s));
 	}
 
 	@GetMapping("/categories/{slug}")
 	public ResponseEntity<ApiResponse<PublicCategory>> category(@PathVariable String storeKey,
 			@PathVariable String slug, @RequestHeader(name = "X-Store-Domain", required = false) String domain,
 			HttpServletRequest request) {
-		return cache.respond(request, storefront.category(store(storeKey, domain), slug));
+		return cached(request, storeKey, domain, s -> storefront.category(s, slug));
 	}
 
 	/** T-12. {@code option[Color]=Red} filters on a variant option; every other filter is a plain parameter. */
@@ -121,41 +129,42 @@ public class StorefrontController {
 			@RequestHeader(name = "X-Store-Domain", required = false) String domain, HttpServletRequest request) {
 		CatalogQuery query = new CatalogQuery(category, q, minPrice, maxPrice, tag, CheckoutService.selections(all,
 				"option"), inStock, onSale, rating, sort, page, pageSize);
-		return cache.respond(request, storefront.products(store(storeKey, domain), query));
+		return cached(request, storeKey, domain, s -> storefront.products(s, query));
 	}
 
 	@GetMapping("/products/recently-viewed")
 	public ResponseEntity<ApiResponse<List<PublicProduct>>> recentlyViewed(@PathVariable String storeKey,
 			@RequestParam(name = "ids", required = false) String ids,
 			@RequestHeader(name = "X-Store-Domain", required = false) String domain, HttpServletRequest request) {
-		return cache.respond(request, storefront.byIds(store(storeKey, domain), ids, 12));
+		return cached(request, storeKey, domain, s -> storefront.byIds(s, ids, 12));
 	}
 
 	@GetMapping("/products/batch")
 	public ResponseEntity<ApiResponse<List<PublicProduct>>> batch(@PathVariable String storeKey,
 			@RequestParam(name = "ids", required = false) String ids,
 			@RequestHeader(name = "X-Store-Domain", required = false) String domain, HttpServletRequest request) {
-		return cache.respond(request, storefront.byIds(store(storeKey, domain), ids, 50));
+		return cached(request, storeKey, domain, s -> storefront.byIds(s, ids, 50));
 	}
 
 	@GetMapping("/products/{slug}")
 	public ResponseEntity<ApiResponse<ProductDetail>> product(@PathVariable String storeKey,
 			@PathVariable String slug, @RequestHeader(name = "X-Store-Domain", required = false) String domain,
 			HttpServletRequest request) {
-		return cache.respond(request, storefront.product(store(storeKey, domain), slug));
+		return cached(request, storeKey, domain, s -> storefront.product(s, slug));
 	}
 
 	@GetMapping("/products/{slug}/related")
 	public ResponseEntity<ApiResponse<List<PublicProduct>>> related(@PathVariable String storeKey,
 			@PathVariable String slug, @RequestParam(name = "limit", defaultValue = "4") int limit,
 			@RequestHeader(name = "X-Store-Domain", required = false) String domain, HttpServletRequest request) {
-		return cache.respond(request, storefront.related(store(storeKey, domain), slug, limit));
+		return cached(request, storeKey, domain, s -> storefront.related(s, slug, limit));
 	}
 
 	@GetMapping("/products/{slug}/availability")
 	public ResponseEntity<ApiResponse<AvailabilityView>> availability(@PathVariable String storeKey,
 			@PathVariable String slug, @RequestParam Map<String, String> all,
 			@RequestHeader(name = "X-Store-Domain", required = false) String domain, HttpServletRequest request) {
+		// live stock for add-to-cart: never from the shared cache
 		return cache.respond(request, storefront.availability(store(storeKey, domain), slug,
 				new LinkedHashMap<>(CheckoutService.selections(all, "selections"))));
 	}
@@ -165,7 +174,7 @@ public class StorefrontController {
 			@RequestParam(name = "q", defaultValue = "") String q,
 			@RequestParam(name = "limit", defaultValue = "6") int limit,
 			@RequestHeader(name = "X-Store-Domain", required = false) String domain, HttpServletRequest request) {
-		return cache.respond(request, storefront.suggestions(store(storeKey, domain), q, limit));
+		return cached(request, storeKey, domain, s -> storefront.suggestions(s, q, limit));
 	}
 
 	/** T-17: the results page; same filters and sort as T-12, {@code q} is what the shopper typed. */
@@ -186,6 +195,6 @@ public class StorefrontController {
 			@RequestHeader(name = "X-Store-Domain", required = false) String domain, HttpServletRequest request) {
 		CatalogQuery query = new CatalogQuery(category, q, minPrice, maxPrice, tag, CheckoutService.selections(all,
 				"option"), inStock, onSale, rating, sort, page, pageSize);
-		return cache.respond(request, storefront.products(store(storeKey, domain), query));
+		return cached(request, storeKey, domain, s -> storefront.products(s, query));
 	}
 }

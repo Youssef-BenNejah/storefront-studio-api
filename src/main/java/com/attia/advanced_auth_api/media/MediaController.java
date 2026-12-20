@@ -35,10 +35,27 @@ import org.springframework.web.multipart.MultipartFile;
 public class MediaController {
 	private final MediaService media;
 	private final StoreAccessService access;
+	private final MediaBackfillService backfill;
 
-	public MediaController(MediaService media, StoreAccessService access) {
+	public MediaController(MediaService media, StoreAccessService access, MediaBackfillService backfill) {
 		this.media = media;
 		this.access = access;
+		this.backfill = backfill;
+	}
+
+	/**
+	 * Gives images stored before responsive sizes their widths and placeholder; with {@code importRemote} also
+	 * downloads product photos that are only a remote URL. Call again while {@code remaining} is above 0.
+	 */
+	@PostMapping("/stores/{storeId}/media/backfill")
+	public ResponseEntity<ApiResponse<MediaBackfillService.Result>> backfill(@PathVariable String storeId,
+			@RequestParam(name = "importRemote", defaultValue = "false") boolean importRemote,
+			@RequestParam(name = "limit", defaultValue = "100") int limit, Authentication authentication,
+			HttpServletRequest http) {
+		AuthenticatedUser user = user(authentication);
+		access.require(storeId, user.getId(), StoreRole.OWNER);
+		return ResponseEntity.ok(ApiResponse.success("OK", backfill.run(storeId, user.getId(), importRemote, limit,
+				ip(http), http.getHeader(HttpHeaders.USER_AGENT))));
 	}
 
 	@PostMapping(path = "/media", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -57,6 +74,48 @@ public class MediaController {
 		MediaView view = media.upload(storeId, user.getId(), file.getBytes(), file.getContentType(),
 				file.getOriginalFilename(), kind, alt, cropSquare, ip(http), http.getHeader(HttpHeaders.USER_AGENT));
 		return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success("Image uploaded", view));
+	}
+
+	/** J-02 */
+	@PostMapping("/media/presign")
+	public ResponseEntity<ApiResponse<MediaService.Presigned>> presign(@RequestBody MediaDtos.PresignRequest request,
+			Authentication authentication) {
+		AuthenticatedUser user = user(authentication);
+		if (request.getStoreId() == null) {
+			throw new ApiException(HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION_FAILED, "storeId: is required");
+		}
+		access.require(request.getStoreId(), user.getId(), StoreRole.MANAGER);
+		return ResponseEntity.ok(ApiResponse.success("OK", media.presign(request.getStoreId(), user.getId(),
+				request.getFilename(), request.getMime(), request.getBytes(), request.getKind())));
+	}
+
+	/** The signed PUT target of J-02: the token is the credential. */
+	@org.springframework.web.bind.annotation.PutMapping("/media/uploads/{assetId}")
+	public ResponseEntity<Void> acceptUpload(@PathVariable String assetId, @RequestParam("token") String token,
+			@RequestBody byte[] body) {
+		media.acceptUpload(assetId, token, body);
+		return ResponseEntity.noContent().build();
+	}
+
+	/** J-03 */
+	@PostMapping("/media/{assetId}/confirm")
+	public ResponseEntity<ApiResponse<MediaView>> confirm(@PathVariable String assetId,
+			@RequestBody MediaDtos.ConfirmRequest request, Authentication authentication,
+			HttpServletRequest http) {
+		AuthenticatedUser user = user(authentication);
+		if (request.getStoreId() == null) {
+			throw new ApiException(HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION_FAILED, "storeId: is required");
+		}
+		access.require(request.getStoreId(), user.getId(), StoreRole.MANAGER);
+		return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success("Image uploaded",
+				media.confirm(assetId, request.getStoreId(), user.getId(), request.getAlt(), ip(http),
+						http.getHeader(HttpHeaders.USER_AGENT))));
+	}
+
+	/** J-05 */
+	@GetMapping("/media/{assetId}")
+	public ResponseEntity<ApiResponse<MediaView>> one(@PathVariable String assetId) {
+		return ResponseEntity.ok(ApiResponse.success("OK", media.publicView(assetId)));
 	}
 
 	@PostMapping("/media/from-url")

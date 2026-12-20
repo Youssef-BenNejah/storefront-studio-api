@@ -257,17 +257,53 @@ public class DesignAdminService {
 	/** Copy edits (hero, announcement) go live at once as a new published version. */
 	public PublishResult patchContent(StoreDocument store, String userId, DesignConfig.Content patch, String ip,
 			String agent) {
+		return patchPublished(store, userId, "Copy edit", config -> applyContent(config.getContent(), patch), ip,
+				agent);
+	}
+
+	/** Q-10: replaces the section order, enabled flags and variants (all 13 ids, each exactly once). */
+	public PublishResult patchSections(StoreDocument store, String userId, List<DesignConfig.Section> sections,
+			String ip, String agent) {
+		if (sections == null) {
+			throw new ApiException(HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION_FAILED, "sections: is required");
+		}
+		return patchPublished(store, userId, "Section layout", config -> config.setSections(
+				sections.stream().map(x -> new DesignConfig.Section(x.getId(), x.isEnabled(), x.getVariant()))
+						.collect(java.util.stream.Collectors.toCollection(java.util.ArrayList::new))), ip, agent);
+	}
+
+	/** Q-11: light, dark or both. */
+	public PublishResult patchThemeMode(StoreDocument store, String userId, String darkMode, String ip,
+			String agent) {
+		if (darkMode == null || !List.of("light", "dark", "both").contains(darkMode)) {
+			throw new ApiException(HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION_FAILED,
+					"darkMode: must be light, dark or both",
+					List.of(new com.attia.advanced_auth_api.exception.FieldIssue("darkMode",
+							"must be light, dark or both")));
+		}
+		return patchPublished(store, userId, "Theme mode", config -> config.setDarkMode(darkMode), ip, agent);
+	}
+
+	/** Publishes a new version made of the current one with {@code change} applied (and the open draft too). */
+	private PublishResult patchPublished(StoreDocument store, String userId, String note,
+			java.util.function.Consumer<DesignConfig> change, String ip, String agent) {
 		StoreDesignDocument current = designs.findByStoreIdAndVersion(store.getId(),
 				store.getPublishedDesignVersion() == null ? -1 : store.getPublishedDesignVersion())
 				.orElseThrow(() -> new ApiException(HttpStatus.CONFLICT, ErrorCode.CONFLICT,
 						"The store has no published design"));
 		DesignConfig next = current.getConfig().copy();
-		applyContent(next.getContent(), patch);
+		change.accept(next);
 		requireValid(next);
-		// keep unpublished edits in step so the next autosave does not undo the copy change
+		// keep unpublished edits in step so the next autosave does not undo the change
 		findDraft(store.getId()).ifPresent(draft -> {
 			DesignConfig edited = draft.getConfig();
-			applyContent(edited.getContent(), patch);
+			change.accept(edited);
+			if (edited.equals(next)) {
+				// nothing else was being edited: the draft is now the published design, so the editor must not
+				// keep offering "Publish changes"
+				discard(store.getId());
+				return;
+			}
 			mongo.updateFirst(Query.query(Criteria.where("_id").is(new ObjectId(draft.getId()))),
 					new Update().set("config", edited).inc("revision", 1).set("updatedAt", Instant.now()),
 					StoreDesignDocument.class);
@@ -275,7 +311,7 @@ public class DesignAdminService {
 		Instant now = Instant.now();
 		StoreDesignDocument created = insertWithNextVersion(StoreDesignDocument.builder().storeId(store.getId())
 				.state(StoreDesignDocument.PUBLISHED).config(next).uniquenessScore(current.getUniquenessScore())
-				.publishedAt(now).publishedBy(userId).note("Copy edit").build());
+				.publishedAt(now).publishedBy(userId).note(note).build());
 		mongo.updateMulti(Query.query(Criteria.where("storeId").is(store.getId()).and("state")
 				.is(StoreDesignDocument.PUBLISHED).and("_id").ne(new ObjectId(created.getId()))),
 				new Update().set("state", StoreDesignDocument.ARCHIVED), StoreDesignDocument.class);

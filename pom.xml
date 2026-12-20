@@ -244,6 +244,9 @@
 					<includes>
 						<include>**/*IT.java</include>
 					</includes>
+					<environmentVariables>
+						<DEMO_MODE>false</DEMO_MODE>
+					</environmentVariables>
 				</configuration>
 				<executions>
 					<execution>

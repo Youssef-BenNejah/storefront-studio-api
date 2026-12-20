@@ -1,5 +1,6 @@
 package com.attia.advanced_auth_api.engagement;
 
+import com.attia.advanced_auth_api.catalog.ProductCsv;
 import com.attia.advanced_auth_api.config.AppProperties;
 import com.attia.advanced_auth_api.exception.ApiException;
 import com.attia.advanced_auth_api.exception.ErrorCode;
@@ -192,8 +193,8 @@ public class NewsletterService {
 		StringBuilder csv = new StringBuilder("email,source,confirmedAt\n");
 		mongo.find(Query.query(Criteria.where("storeId").is(storeId).and("status")
 				.is(NewsletterSubscriberDocument.CONFIRMED)).with(Sort.by("email")),
-				NewsletterSubscriberDocument.class).forEach(s -> csv.append('"').append(s.getEmail().replace("\"",
-						"\"\"")).append("\",").append(s.getSource()).append(',').append(s.getConfirmedAt())
+				NewsletterSubscriberDocument.class).forEach(s -> csv.append(ProductCsv.cell(s.getEmail())).append(',')
+						.append(s.getSource()).append(',').append(s.getConfirmedAt())
 						.append('\n'));
 		return csv.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
 	}

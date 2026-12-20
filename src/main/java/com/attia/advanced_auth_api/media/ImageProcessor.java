@@ -27,7 +27,7 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class ImageProcessor {
-	public static final List<Integer> VARIANT_WIDTHS = List.of(320, 800, 1600);
+	public static final List<Integer> VARIANT_WIDTHS = List.of(320, 640, 960, 1280, 1920);
 	private static final List<String> ALLOWED_DECLARED = List.of("image/png", "image/jpeg", "image/webp",
 			"image/svg+xml", "image/gif");
 
@@ -43,7 +43,13 @@ public class ImageProcessor {
 	public record Encoded(byte[] data, String ext, String mime, int width, int height) {
 	}
 
-	public record Processed(Encoded original, Encoded sm, Encoded md, Encoded lg) {
+	/**
+	 * {@code variants} are the distinct widths a {@code srcset} can offer (never larger than the photo, plus the
+	 * photo itself when it is smaller than the biggest step); {@code sm}, {@code md} and {@code lg} keep the old
+	 * names for 320, 960 and 1920 px. {@code placeholder} is a tiny JPEG data URL to blur while the image loads.
+	 */
+	public record Processed(Encoded original, Encoded sm, Encoded md, Encoded lg, List<Encoded> variants,
+			String placeholder, String dominant) {
 	}
 
 	/** The type recognised from the first bytes; {@code null} when it is not a supported image. */
@@ -84,7 +90,7 @@ public class ImageProcessor {
 		if ("image/svg+xml".equals(sniffed)) {
 			SvgSanitizer.Clean clean = svg.sanitize(bytes);
 			Encoded original = new Encoded(clean.data(), "svg", "image/svg+xml", clean.width(), clean.height());
-			return new Processed(original, original, original, original);
+			return new Processed(original, original, original, original, List.of(), null, null);
 		}
 		BufferedImage image = decode(bytes);
 		if ("image/jpeg".equals(sniffed)) {
@@ -98,13 +104,91 @@ public class ImageProcessor {
 			int side = Math.min(image.getWidth(), image.getHeight());
 			image = image.getSubimage((image.getWidth() - side) / 2, (image.getHeight() - side) / 2, side, side);
 		}
-		boolean alpha = image.getColorModel().hasAlpha();
+		// many PNG and WebP exports carry an alpha channel nobody uses: those are photos and go out as small JPEGs
+		boolean alpha = image.getColorModel().hasAlpha() && hasTransparency(image);
 		Encoded original = encode(image, alpha);
-		return new Processed(original, resized(image, alpha, 0), resized(image, alpha, 1), resized(image, alpha, 2));
+		java.util.Map<Integer, Encoded> bySize = new java.util.LinkedHashMap<>();
+		for (int target : VARIANT_WIDTHS) {
+			bySize.put(target, resized(image, alpha, target));
+		}
+		List<Encoded> variants = bySize.values().stream().collect(java.util.stream.Collectors.toMap(Encoded::width,
+				e -> e, (a, b) -> a, java.util.TreeMap::new)).values().stream().toList();
+		BufferedImage tiny = scale(image, 16, alpha);
+		return new Processed(original, bySize.get(320), bySize.get(960), bySize.get(1920), variants,
+				placeholder(tiny), dominant(tiny));
 	}
 
-	private Encoded resized(BufferedImage image, boolean alpha, int variant) {
-		int target = VARIANT_WIDTHS.get(variant);
+	private static boolean hasTransparency(BufferedImage image) {
+		for (int y = 0; y < image.getHeight(); y++) {
+			for (int x = 0; x < image.getWidth(); x++) {
+				if (((image.getRGB(x, y) >>> 24) & 0xff) < 250) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	private static BufferedImage scale(BufferedImage image, int width, boolean alpha) {
+		int height = Math.max(1, Math.round(image.getHeight() * (width / (float) image.getWidth())));
+		BufferedImage scaled = new BufferedImage(width, height,
+				alpha ? BufferedImage.TYPE_INT_ARGB : BufferedImage.TYPE_INT_RGB);
+		Graphics2D g = scaled.createGraphics();
+		g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+		g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+		g.drawImage(image, 0, 0, width, height, null);
+		g.dispose();
+		return scaled;
+	}
+
+	/** A 16 px wide JPEG (about 400 bytes) the page blurs and shows until the real image arrives. */
+	private static String placeholder(BufferedImage tiny) {
+		BufferedImage rgb = new BufferedImage(tiny.getWidth(), tiny.getHeight(), BufferedImage.TYPE_INT_RGB);
+		Graphics2D g = rgb.createGraphics();
+		g.setColor(java.awt.Color.WHITE);
+		g.fillRect(0, 0, rgb.getWidth(), rgb.getHeight());
+		g.drawImage(tiny, 0, 0, null);
+		g.dispose();
+		try {
+			ByteArrayOutputStream out = new ByteArrayOutputStream();
+			ImageWriter writer = ImageIO.getImageWritersByFormatName("jpeg").next();
+			ImageWriteParam param = writer.getDefaultWriteParam();
+			param.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);
+			param.setCompressionQuality(0.5f);
+			try (MemoryCacheImageOutputStream stream = new MemoryCacheImageOutputStream(out)) {
+				writer.setOutput(stream);
+				writer.write(null, new IIOImage(rgb, null, null), param);
+			} finally {
+				writer.dispose();
+			}
+			return "data:image/jpeg;base64," + java.util.Base64.getEncoder().encodeToString(out.toByteArray());
+		} catch (IOException ex) {
+			return null;
+		}
+	}
+
+	/** The average colour of the tiny copy, as {@code #rrggbb}. */
+	private static String dominant(BufferedImage tiny) {
+		long r = 0;
+		long g = 0;
+		long b = 0;
+		long n = 0;
+		for (int y = 0; y < tiny.getHeight(); y++) {
+			for (int x = 0; x < tiny.getWidth(); x++) {
+				int argb = tiny.getRGB(x, y);
+				if (((argb >>> 24) & 0xff) < 32) {
+					continue;
+				}
+				r += (argb >> 16) & 0xff;
+				g += (argb >> 8) & 0xff;
+				b += argb & 0xff;
+				n++;
+			}
+		}
+		return n == 0 ? null : String.format("#%02x%02x%02x", r / n, g / n, b / n);
+	}
+
+	private Encoded resized(BufferedImage image, boolean alpha, int target) {
 		if (image.getWidth() <= target) {
 			return encode(image, alpha);
 		}

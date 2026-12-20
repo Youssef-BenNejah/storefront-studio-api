@@ -28,6 +28,22 @@ public class WizardDraftController {
 		return ResponseEntity.ok(ApiResponse.success("OK", service.current(user.getId())));
 	}
 
+	/** D-04 */
+	@GetMapping("/history")
+	public ResponseEntity<ApiResponse<java.util.List<WizardDraftService.HistoryEntry>>> history(
+			Authentication authentication) {
+		AuthenticatedUser user = (AuthenticatedUser) authentication.getPrincipal();
+		return ResponseEntity.ok(ApiResponse.success("OK", service.history(user.getId())));
+	}
+
+	@org.springframework.web.bind.annotation.PostMapping("/history/{snapshotId}/restore")
+	public ResponseEntity<ApiResponse<Map<String, Object>>> restore(
+			@org.springframework.web.bind.annotation.PathVariable String snapshotId,
+			Authentication authentication) {
+		AuthenticatedUser user = (AuthenticatedUser) authentication.getPrincipal();
+		return ResponseEntity.ok(ApiResponse.success("Restored", service.restore(user.getId(), snapshotId)));
+	}
+
 	@PutMapping
 	public ResponseEntity<Void> put(@RequestBody Map<String, Object> body, Authentication authentication) {
 		AuthenticatedUser user = (AuthenticatedUser) authentication.getPrincipal();

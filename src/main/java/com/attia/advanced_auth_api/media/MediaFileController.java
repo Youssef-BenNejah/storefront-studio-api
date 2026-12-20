@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class MediaFileController {
 	private static final Pattern ID = Pattern.compile("[a-f0-9]{24}");
-	private static final Pattern FILE = Pattern.compile("(orig|sm|md|lg)\\.(png|jpg|svg)");
+	private static final Pattern FILE = Pattern.compile("(sm|md|lg|w[0-9]{2,4})\\.(png|jpg|svg)");
 
 	private final MediaStorage storage;
 

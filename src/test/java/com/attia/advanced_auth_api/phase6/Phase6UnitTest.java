@@ -48,6 +48,11 @@ class Phase6UnitTest {
 		assertThat(EventService.at("2030-01-01T00:00:00Z", now)).isEqualTo(now);
 		assertThat(EventService.host("https://www.Google.com/search?q=secret#x")).isEqualTo("www.google.com");
 		assertThat(EventService.host("garbage")).isNull();
+		// page paths lose their query and fragment (an order link carries a signed token)
+		assertThat(EventService.cleanPath("/order/1097?token=abc.def")).isEqualTo("/order/1097");
+		assertThat(EventService.cleanPath("/search#top")).isEqualTo("/search");
+		assertThat(EventService.cleanPath("/collections/shoes")).isEqualTo("/collections/shoes");
+		assertThat(EventService.cleanPath(null)).isNull();
 		assertThat(EventService.device("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) Mobile")).isEqualTo("mobile");
 		assertThat(EventService.device("Mozilla/5.0 (iPad; CPU OS 17_0)")).isEqualTo("tablet");
 		assertThat(EventService.device("Mozilla/5.0 (Windows NT 10.0; Win64; x64)")).isEqualTo("desktop");

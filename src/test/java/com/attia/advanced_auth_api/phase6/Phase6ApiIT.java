@@ -85,6 +85,26 @@ class Phase6ApiIT extends IntegrationTestBase {
 	private record Shopper(String id, String email, String token) {
 	}
 
+	@Test
+	void publicReadsAreCachedAndRefreshAfterWrites() throws Exception {
+		Shop shop = shop();
+		Product p = product(shop, "Cached candle", 5);
+		String url = shop.pub() + "/products/" + p.slug();
+		JsonNode first = data(pub(get(url), freshIp(), null));
+		assertThat(first.at("/product/price").decimalValue()).isEqualByComparingTo("20.00");
+		// a merchant price change shows on the very next read, not after the cache expires
+		send(patch(shop.admin() + "/products/" + p.id()), shop.owner(), mapper.createObjectNode().put("price", 31))
+				.andExpect(status().isOk());
+		assertThat(data(pub(get(url), freshIp(), null)).at("/product/price").decimalValue())
+				.isEqualByComparingTo("31");
+		// an order is visible at once where it matters (add-to-cart), and listings catch up within the cache TTL
+		placeOrder(shop, p, "cache-" + UUID.randomUUID() + "@example.com");
+		assertThat(data(pub(get(url + "/availability"), freshIp(), null)).at("/stock").asInt()).isEqualTo(4);
+		// an unchanged read answers 304 for the same ETag
+		String etag = pub(get(url), freshIp(), null).andReturn().getResponse().getHeader(HttpHeaders.ETAG);
+		pub(get(url).header(HttpHeaders.IF_NONE_MATCH, etag), freshIp(), null).andExpect(status().isNotModified());
+	}
+
 	// ------------------------------------------------------------------ helpers
 
 	private Shop shop() throws Exception {
@@ -362,6 +382,10 @@ class Phase6ApiIT extends IntegrationTestBase {
 				.andExpect(status().isOk());
 		JsonNode after = data(send(get(shop.admin() + "/newsletter/subscribers"), shop.owner(), null));
 		assertThat(after.at("/items/0/status").asText()).isEqualTo("confirmed");
+		// the export lists confirmed subscribers only, with the header the mailing tools expect
+		String exported = send(get(shop.admin() + "/newsletter/subscribers/export"), shop.owner(), null)
+				.andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+		assertThat(exported).startsWith("email,source,confirmedAt\n").contains(email + ",footer,");
 		// a confirm token is not an unsubscribe token
 		pub(get(shop.pub() + "/newsletter/unsubscribe").param("token", token), freshIp(), null)
 				.andExpect(status().is4xxClientError());

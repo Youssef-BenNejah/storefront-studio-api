@@ -121,6 +121,9 @@ public class SecurityConfig {
 						.requestMatchers(HttpMethod.GET, "/api/v1/stores/*/qr").permitAll()
 							// the shopper API: no sign-in, store must be live; checkout is rate limited per IP and store
 							.requestMatchers("/api/v1/public/**").permitAll()
+						// J-02: the signed upload url is its own credential; J-05: public metadata of a live store's image
+						.requestMatchers(HttpMethod.PUT, "/api/v1/media/uploads/*").permitAll()
+						.requestMatchers(HttpMethod.GET, "/api/v1/media/*").permitAll()
 						// uploaded images: public, unguessable ids, served immutable
 						.requestMatchers(HttpMethod.GET, "/media/**").permitAll()
 						// the controller behind this route only exists under the dev profile

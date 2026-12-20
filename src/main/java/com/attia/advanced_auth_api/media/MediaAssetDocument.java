@@ -34,7 +34,24 @@ public class MediaAssetDocument {
 	private String sm;
 	private String md;
 	private String lg;
+	/** Every width a srcset can use, smallest first (empty for assets stored before B3: see the backfill). */
+	private java.util.List<Variant> variants;
+	/** A tiny blurred JPEG data URL and the average colour, for the loading state. */
+	private String placeholder;
+	private String dominant;
 	private String createdBy;
 	@CreatedDate
 	private Instant createdAt;
+
+	@Getter
+	@Setter
+	@NoArgsConstructor
+	@AllArgsConstructor
+	public static class Variant {
+		private int w;
+		private int h;
+		/** Relative path, e.g. {@code /media/<storeId>/<id>/w640.jpg}. */
+		private String url;
+		private long bytes;
+	}
 }

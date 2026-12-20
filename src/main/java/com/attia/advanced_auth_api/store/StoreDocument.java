@@ -130,6 +130,8 @@ public class StoreDocument {
 		private boolean twoFactorRequired;
 		/** Custom titles of the static pages (R-05); the defaults apply when absent. */
 		private Map<String, String> pageTitles = new HashMap<>();
+		/** T-04: storefront wording overrides per language ({@code lang -> key -> text}). */
+		private Map<String, Map<String, String>> strings = new HashMap<>();
 	}
 
 	@Data
