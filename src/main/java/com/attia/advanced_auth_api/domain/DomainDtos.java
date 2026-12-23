@@ -49,10 +49,10 @@ public final class DomainDtos {
 	@JsonInclude(JsonInclude.Include.NON_NULL)
 	public record DomainStatus(String name, String mode, String registrar, String dnsStatus, String sslStatus,
 			List<DomainRecords.Record> records, Instant verifiedAt, Instant sslIssuedAt, Redirects redirects,
-			Boolean purchased, String jobId) {
+			Boolean purchased, Boolean live, String detail, Instant checkedAt, String jobId) {
 		public DomainStatus withJob(String id) {
 			return new DomainStatus(name, mode, registrar, dnsStatus, sslStatus, records, verifiedAt, sslIssuedAt,
-					redirects, purchased, id);
+					redirects, purchased, live, detail, checkedAt, id);
 		}
 	}
 

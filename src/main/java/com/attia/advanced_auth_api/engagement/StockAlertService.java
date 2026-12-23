@@ -1,7 +1,7 @@
 package com.attia.advanced_auth_api.engagement;
 
 import com.attia.advanced_auth_api.catalog.ProductDocument;
-import com.attia.advanced_auth_api.config.AppProperties;
+import com.attia.advanced_auth_api.domain.StoreLinks;
 import com.attia.advanced_auth_api.exception.Issues;
 import com.attia.advanced_auth_api.service.MailService;
 import com.attia.advanced_auth_api.store.StoreDocument;
@@ -38,13 +38,13 @@ public class StockAlertService {
 	private final MongoTemplate mongo;
 	private final StorefrontService storefront;
 	private final MailService mail;
-	private final AppProperties app;
+	private final StoreLinks links;
 
-	public StockAlertService(MongoTemplate mongo, StorefrontService storefront, MailService mail, AppProperties app) {
+	public StockAlertService(MongoTemplate mongo, StorefrontService storefront, MailService mail, StoreLinks links) {
 		this.mongo = mongo;
 		this.storefront = storefront;
 		this.mail = mail;
-		this.app = app;
+		this.links = links;
 	}
 
 	/** Idempotent. A product that is already in stock is not worth waiting for: {@code inStock} says so. */
@@ -103,7 +103,7 @@ public class StockAlertService {
 			}
 			try {
 				mail.sendStockAlert(alert.getEmail(), store.getIdentity().getName(), product.getTitle(),
-						app.getFrontendBaseUrl() + "/site/" + store.getId() + "/product/" + product.getSlug());
+						links.page(store, "product/" + product.getSlug()));
 				sent++;
 			} catch (RuntimeException ex) {
 				log.warn("Stock alert for {} could not be sent: {}", alert.getEmail(), ex.toString());

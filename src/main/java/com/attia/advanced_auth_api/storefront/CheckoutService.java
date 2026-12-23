@@ -14,6 +14,7 @@ import com.attia.advanced_auth_api.order.OrderDtos.PriceView;
 import com.attia.advanced_auth_api.order.OrderDtos.PricedLineView;
 import com.attia.advanced_auth_api.order.OrderDtos.ShippingOption;
 import com.attia.advanced_auth_api.order.PricingService;
+import com.attia.advanced_auth_api.reference.ReferenceData;
 import com.attia.advanced_auth_api.store.StoreDocument;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -164,7 +165,7 @@ public class CheckoutService {
 	public CheckoutConfig checkoutConfig(StoreDocument store) {
 		StoreDocument.Settings s = store.getSettings();
 		String country = store.getIdentity().getCountry();
-		return new CheckoutConfig(s.getPaymentMethods(), s.isPickupEnabled(), s.getCheckoutStyle(),
+		return new CheckoutConfig(ReferenceData.acceptedPayments(s.getPaymentMethods()), s.isPickupEnabled(), s.getCheckoutStyle(),
 				country == null ? List.of() : List.of(country), s.getTaxRate(), "Tax", s.getShippingFlatRate(),
 				s.getFreeShippingOver(), store.getIdentity().getCurrency());
 	}

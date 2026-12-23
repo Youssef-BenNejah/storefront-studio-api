@@ -24,4 +24,11 @@ public class StoreUpdater {
 		update.inc("version", 1).set("updatedAt", Instant.now());
 		mongo.updateFirst(Query.query(Criteria.where("_id").is(storeId)), update, StoreDocument.class);
 	}
+
+	/** Like {@link #apply}, but only while the store still uses {@code domain}: a check can outlive a domain change. */
+	public void applyToDomain(String storeId, String domain, Update update) {
+		update.inc("version", 1).set("updatedAt", Instant.now());
+		mongo.updateFirst(Query.query(Criteria.where("_id").is(storeId).and("domain.name").is(domain)), update,
+				StoreDocument.class);
+	}
 }

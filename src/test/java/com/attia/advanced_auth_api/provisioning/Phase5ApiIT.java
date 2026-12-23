@@ -14,10 +14,14 @@ import com.attia.advanced_auth_api.config.AppProperties;
 import com.attia.advanced_auth_api.design.DesignPresets;
 import com.attia.advanced_auth_api.domain.DemoDnsVerifier;
 import com.attia.advanced_auth_api.domain.DnsVerifier;
+import com.attia.advanced_auth_api.domain.DomainConnector;
+import com.attia.advanced_auth_api.domain.DomainProperties;
+import com.attia.advanced_auth_api.domain.StoreLinks;
 import com.attia.advanced_auth_api.service.LoggingMailService;
 import com.attia.advanced_auth_api.store.StoreDocument;
 import com.attia.advanced_auth_api.store.StoreMemberDocument;
 import com.attia.advanced_auth_api.store.StoreMemberRepository;
+import com.attia.advanced_auth_api.store.StoreRepository;
 import com.attia.advanced_auth_api.store.StoreRole;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -95,6 +99,14 @@ class Phase5ApiIT extends IntegrationTestBase {
 	private AppProperties app;
 	@Autowired
 	private LoggingMailService mail;
+	@Autowired
+	private DomainProperties domainProps;
+	@Autowired
+	private DomainConnector connector;
+	@Autowired
+	private StoreLinks links;
+	@Autowired
+	private StoreRepository storeRepository;
 
 	private record Shop(Account owner, String id, String jobId, String domain, String status) {
 		String admin() {
@@ -525,7 +537,7 @@ class Phase5ApiIT extends IntegrationTestBase {
 		assertThat(success.at("/qr/pngUrl").asText()).contains("/qr?format=png");
 		assertThat(success.at("/nextSteps").size()).isGreaterThan(2);
 		assertThat(success.at("/domain/dnsStatus").asText()).isEqualTo("verified");
-		assertThat(success.at("/domain/records").size()).isEqualTo(3);
+		assertThat(success.at("/domain/records").size()).isEqualTo(2);
 
 		Account manager = member(shop, StoreRole.MANAGER);
 		send(post(shop.admin() + "/credentials/reveal"), manager, null).andExpect(status().isForbidden());
@@ -720,8 +732,8 @@ class Phase5ApiIT extends IntegrationTestBase {
 		assertThat(files.keySet()).containsAll(listed);
 		assertThat(new String(files.get("CNAME"), StandardCharsets.UTF_8).trim()).isEqualTo(shop.domain());
 		assertThat(new String(files.get("_redirects"), StandardCharsets.UTF_8)).contains("www." + shop.domain());
-		assertThat(new String(files.get("DNS-SETUP.md"), StandardCharsets.UTF_8)).contains("76.76.21.21")
-				.contains("cname.storefront-studio.app").contains("_storefront-verify");
+		assertThat(new String(files.get("DNS-SETUP.md"), StandardCharsets.UTF_8)).contains("| A | @ |")
+				.contains("| A | www |");
 		assertThat(new String(files.get("sitemap.xml"), StandardCharsets.UTF_8)).contains("https://" + shop.domain());
 		assertThat(new String(files.get("index.html"), StandardCharsets.UTF_8)).contains("id=\"root\"");
 
@@ -859,16 +871,18 @@ class Phase5ApiIT extends IntegrationTestBase {
 	void sslBeforeDnsIs422DomainTakenIs409AndTheVerifyThenSslFlowWorks() throws Exception {
 		Shop shop = shop(null, true, "bought-elsewhere");
 		Shop other = shop(null, true, "bought-elsewhere");
-		// H-04 / H-06 records include the TXT ownership token
+		// H-04 / H-06: two A records, nothing else to add
 		JsonNode domain = data(send(get(shop.admin() + "/domain"), shop.owner(), null).andExpect(status().isOk()));
 		assertThat(domain.at("/dnsStatus").asText()).isEqualTo("pending");
 		assertThat(domain.at("/records/0/type").asText()).isEqualTo("A");
-		assertThat(domain.at("/records/2/type").asText()).isEqualTo("TXT");
-		assertThat(domain.at("/records/2/value").asText()).startsWith("sfs-");
+		assertThat(domain.at("/records/1/type").asText()).isEqualTo("A");
+		assertThat(domain.at("/records/1/host").asText()).isEqualTo("www");
+		// no server address in the tests: a placeholder, never somebody else's IP
+		assertThat(domain.at("/records/1/value").asText()).isEqualTo(DomainProperties.IP_PLACEHOLDER);
 		assertThat(domain.at("/redirects/wwwToApex").asBoolean()).isTrue();
 		JsonNode records = data(send(get(shop.admin() + "/domain/records"), shop.owner(), null)
 				.andExpect(status().isOk()));
-		assertThat(records.size()).isEqualTo(3);
+		assertThat(records.size()).isEqualTo(2);
 
 		// SSL before DNS
 		MvcResult early = send(post(shop.admin() + "/domain/ssl"), shop.owner(), null)
@@ -1033,6 +1047,62 @@ class Phase5ApiIT extends IntegrationTestBase {
 			send(post(shop.admin() + "/provisioning/cancel"), shop.owner(), null).andExpect(status().isOk());
 		} finally {
 			dns.status.set(DnsVerifier.Status.VERIFIED);
+		}
+	}
+
+	private void gate(String domain, int expected) throws Exception {
+		mockMvc.perform(get("/api/v1/public/domains/allowed").param("domain", domain))
+				.andExpect(status().is(expected));
+	}
+
+	@Test
+	void certificatesAreOnlyAllowedForDomainsOfAStore() throws Exception {
+		Shop shop = shop(null, true, "bought-elsewhere");
+		gate(shop.domain(), 200);
+		gate("WWW." + shop.domain(), 200);
+		gate("x." + shop.domain(), 404);
+		gate("nobody" + shop.domain(), 404);
+		send(delete(shop.admin() + "/domain"), shop.owner(), null).andExpect(status().isOk());
+		gate(shop.domain(), 404);
+		gate(storeRepository.findById(shop.id()).orElseThrow().getDomain().getName(), 404);
+	}
+
+	@Test
+	void withAServerAddressTheStoreOpensAtOnceAndTheDomainConnectsByItself() throws Exception {
+		domainProps.setServerIp("203.0.113.10");
+		dns.status.set(DnsVerifier.Status.PENDING);
+		try {
+			Shop shop = shop();
+			await(shop, "done");
+			assertThat(store(shop).at("/status").asText()).isEqualTo("live");
+			JsonNode before = data(send(get(shop.admin() + "/domain"), shop.owner(), null));
+			assertThat(before.at("/live").asBoolean()).isFalse();
+			assertThat(before.at("/sslStatus").asText()).isEqualTo("pending");
+			assertThat(before.at("/records/0/value").asText()).isEqualTo("203.0.113.10");
+			assertThat(links.page(storeRepository.findById(shop.id()).orElseThrow(), "order/1"))
+					.endsWith("/site/" + shop.id() + "/order/1");
+
+			dns.status.set(DnsVerifier.Status.VERIFIED);
+			for (int i = 0; i < 20 && !storeRepository.findById(shop.id()).orElseThrow().getDomain()
+					.isServedLive(); i++) {
+				connector.sweep();
+			}
+			JsonNode after = data(send(get(shop.admin() + "/domain"), shop.owner(), null));
+			assertThat(after.at("/live").asBoolean()).isTrue();
+			assertThat(after.at("/dnsStatus").asText()).isEqualTo("verified");
+			assertThat(after.at("/sslStatus").asText()).isEqualTo("issued");
+			assertThat(links.page(storeRepository.findById(shop.id()).orElseThrow(), "order/1"))
+					.isEqualTo("https://" + shop.domain() + "/order/1");
+
+			// a check without news leaves the version alone, so an open admin form does not go stale
+			Long version = storeRepository.findById(shop.id()).orElseThrow().getVersion();
+			Instant checked = storeRepository.findById(shop.id()).orElseThrow().getDomain().getCheckedAt();
+			connector.check(storeRepository.findById(shop.id()).orElseThrow());
+			assertThat(storeRepository.findById(shop.id()).orElseThrow().getVersion()).isEqualTo(version);
+			assertThat(storeRepository.findById(shop.id()).orElseThrow().getDomain().getCheckedAt()).isAfter(checked);
+		} finally {
+			dns.status.set(DnsVerifier.Status.VERIFIED);
+			domainProps.setServerIp("");
 		}
 	}
 }

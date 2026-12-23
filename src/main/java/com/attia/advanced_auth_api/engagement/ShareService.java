@@ -1,7 +1,7 @@
 package com.attia.advanced_auth_api.engagement;
 
 import com.attia.advanced_auth_api.catalog.ProductDocument;
-import com.attia.advanced_auth_api.config.AppProperties;
+import com.attia.advanced_auth_api.domain.StoreLinks;
 import com.attia.advanced_auth_api.exception.ApiException;
 import com.attia.advanced_auth_api.exception.ErrorCode;
 import com.attia.advanced_auth_api.store.StoreDocument;
@@ -35,12 +35,12 @@ public class ShareService {
 
 	private final MongoTemplate mongo;
 	private final StorefrontService storefront;
-	private final AppProperties app;
+	private final StoreLinks links;
 
-	public ShareService(MongoTemplate mongo, StorefrontService storefront, AppProperties app) {
+	public ShareService(MongoTemplate mongo, StorefrontService storefront, StoreLinks links) {
 		this.mongo = mongo;
 		this.storefront = storefront;
-		this.app = app;
+		this.links = links;
 	}
 
 	public Share create(StoreDocument store, String slug) {
@@ -60,7 +60,7 @@ public class ShareService {
 			throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, ErrorCode.INTERNAL_ERROR,
 					"Could not create the link, try again");
 		}
-		return new Share(link.getCode(), app.getFrontendBaseUrl() + "/site/" + store.getId() + "/s/" + link.getCode());
+		return new Share(link.getCode(), links.page(store, "s/" + link.getCode()));
 	}
 
 	public Target resolve(StoreDocument store, String code) {

@@ -31,6 +31,9 @@ public class ReferenceData {
 			"food-grocery", "home-decor", "jewelry", "sports", "books-stationery", "kids-toys", "general");
 	public static final Set<String> LANGUAGES = Set.of("en", "fr", "ar");
 	public static final List<String> CURRENCIES = List.of("TND", "EUR", "USD", "MAD", "DZD", "AED", "SAR");
+	public static final String CASH_ON_DELIVERY = "Cash on delivery";
+	/** Methods a store can take today: no online payment yet. Mirrors {@code enabled} in payment-methods.json. */
+	public static final List<String> ENABLED_PAYMENT_METHODS = List.of(CASH_ON_DELIVERY);
 
 	private final ObjectMapper mapper = new ObjectMapper()
 			.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
@@ -110,6 +113,13 @@ public class ReferenceData {
 
 	public List<String> blockedDomains() {
 		return blockedDomains;
+	}
+
+	/** What a store really accepts: its configured methods that are enabled, or cash on delivery when none is. */
+	public static List<String> acceptedPayments(List<String> configured) {
+		List<String> accepted = configured == null ? List.of()
+				: configured.stream().filter(ENABLED_PAYMENT_METHODS::contains).toList();
+		return accepted.isEmpty() ? List.of(CASH_ON_DELIVERY) : accepted;
 	}
 
 	public boolean isBusinessType(String id) {

@@ -92,6 +92,7 @@ public class StoreExtrasService {
 			identity.put("slogan", i.getSlogan() == null ? "" : i.getSlogan());
 			identity.put("description", i.getDescription() == null ? "" : i.getDescription());
 			identity.put("businessType", i.getBusinessType());
+			identity.put("businessTypeLabel", i.getBusinessTypeLabel());
 			identity.put("language", i.getLanguage());
 			identity.put("currency", i.getCurrency());
 			identity.put("country", i.getCountry());
@@ -121,6 +122,7 @@ public class StoreExtrasService {
 		identity.setDescription(i.getDescription());
 		identity.setLogoMode("generated-monogram");
 		identity.setBusinessType(i.getBusinessType());
+		identity.setBusinessTypeLabel(i.getBusinessTypeLabel());
 		identity.setLanguage(i.getLanguage());
 		identity.setCurrency(i.getCurrency());
 		identity.setCountry(i.getCountry());

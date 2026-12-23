@@ -79,6 +79,43 @@ class StoreApiIT extends IntegrationTestBase {
 		return json(result).at("/data/store/id").asText();
 	}
 
+	// ------------------------------------------------------------------ custom type and payment methods
+
+	@Test
+	void aCustomBusinessTypeIsKeptAndCopied() throws Exception {
+		Account owner = registerAndLogin();
+		ObjectNode body = storeBody("Olive House", unique("olive") + ".com");
+		((ObjectNode) body.get("identity")).put("businessTypeLabel", "  Olive oil  ").put("currency", "TND");
+		String id = json(create(owner, body, UUID.randomUUID().toString()).andExpect(status().isAccepted())
+				.andReturn()).at("/data/store/id").asText();
+		mockMvc.perform(get("/api/v1/stores/" + id).header(HttpHeaders.AUTHORIZATION, bearer(owner)))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.data.identity.businessType").value("perfume-beauty"))
+				.andExpect(jsonPath("$.data.identity.businessTypeLabel").value("Olive oil"))
+				.andExpect(jsonPath("$.data.identity.currency").value("TND"));
+
+		ObjectNode tooLong = storeBody("Long", unique("long") + ".com");
+		((ObjectNode) tooLong.get("identity")).put("businessTypeLabel", "x".repeat(41));
+		create(owner, tooLong, UUID.randomUUID().toString()).andExpect(status().isBadRequest());
+	}
+
+	@Test
+	void onlyCashOnDeliveryIsAcceptedEvenForStoresSavedWithCard() throws Exception {
+		Account owner = registerAndLogin();
+		ObjectNode card = storeBody("Card Shop", unique("card") + ".com");
+		card.putObject("settings").putArray("paymentMethods").add("Card");
+		create(owner, card, UUID.randomUUID().toString()).andExpect(status().isBadRequest());
+
+		String id = createStore(owner, "Old Shop");
+		StoreDocument old = storeRepository.findById(id).orElseThrow();
+		assertThat(old.getSettings().getPaymentMethods()).containsExactly("Cash on delivery");
+		old.getSettings().setPaymentMethods(new java.util.ArrayList<>(java.util.List.of("Card")));
+		storeRepository.save(old);
+		mockMvc.perform(get("/api/v1/public/stores/" + id + "/checkout/config")).andExpect(status().isOk())
+				.andExpect(jsonPath("$.data.paymentMethods.length()").value(1))
+				.andExpect(jsonPath("$.data.paymentMethods[0]").value("Cash on delivery"));
+	}
+
 	// ------------------------------------------------------------------ reference data
 
 	@Test
@@ -283,7 +320,7 @@ class StoreApiIT extends IntegrationTestBase {
 				.andExpect(jsonPath("$.data.identity.logoDataUrl").value(org.hamcrest.Matchers.startsWith("data:image/svg+xml,")))
 				.andExpect(jsonPath("$.data.design.seed").value(4121))
 				.andExpect(jsonPath("$.data.publishedDesignVersion").value(1))
-				.andExpect(jsonPath("$.data.settings.paymentMethods.length()").value(2))
+				.andExpect(jsonPath("$.data.settings.paymentMethods.length()").value(1))
 				.andExpect(jsonPath("$.data.uniquenessScore").value(100));
 		mockMvc.perform(get("/api/v1/stores").header(HttpHeaders.AUTHORIZATION, bearer(owner)))
 				.andExpect(status().isOk()).andExpect(jsonPath("$.data.total").value(1))

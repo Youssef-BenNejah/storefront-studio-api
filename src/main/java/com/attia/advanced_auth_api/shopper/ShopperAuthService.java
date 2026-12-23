@@ -1,9 +1,9 @@
 package com.attia.advanced_auth_api.shopper;
 
-import com.attia.advanced_auth_api.config.AppProperties;
 import com.attia.advanced_auth_api.config.SecurityProperties;
 import com.attia.advanced_auth_api.customer.CustomerDocument;
 import com.attia.advanced_auth_api.document.AuditAction;
+import com.attia.advanced_auth_api.domain.StoreLinks;
 import com.attia.advanced_auth_api.exception.ApiException;
 import com.attia.advanced_auth_api.exception.ErrorCode;
 import com.attia.advanced_auth_api.exception.Issues;
@@ -56,14 +56,14 @@ public class ShopperAuthService {
 	private final SecurityProperties security;
 	private final AuditService audit;
 	private final MailService mail;
-	private final AppProperties app;
+	private final StoreLinks links;
 	private final MongoTemplate mongo;
 	private final WebhookService webhooks;
 
 	public ShopperAuthService(ShopperRepository shoppers, ShopperRefreshTokenRepository refreshTokens,
 			ShopperResetRepository resets, PasswordEncoder encoder, JwtTokenProvider jwt,
 			TokenBlacklistService blacklist, SecurityProperties security, AuditService audit, MailService mail,
-			AppProperties app, MongoTemplate mongo, WebhookService webhooks) {
+			StoreLinks links, MongoTemplate mongo, WebhookService webhooks) {
 		this.shoppers = shoppers;
 		this.refreshTokens = refreshTokens;
 		this.resets = resets;
@@ -73,7 +73,7 @@ public class ShopperAuthService {
 		this.security = security;
 		this.audit = audit;
 		this.mail = mail;
-		this.app = app;
+		this.links = links;
 		this.mongo = mongo;
 		this.webhooks = webhooks;
 	}
@@ -253,7 +253,7 @@ public class ShopperAuthService {
 					resets.save(ShopperResetDocument.builder().shopperId(shopper.getId()).storeId(store.getId())
 							.tokenHash(TokenHasher.sha256(raw)).expiresAt(Instant.now().plus(RESET_TTL)).build());
 					mail.sendShopperPasswordReset(shopper.getEmail(), store.getIdentity().getName(),
-							app.getFrontendBaseUrl() + "/site/" + store.getId() + "/account/reset?token=" + raw);
+							links.page(store, "account/reset?token=" + raw));
 				});
 	}
 

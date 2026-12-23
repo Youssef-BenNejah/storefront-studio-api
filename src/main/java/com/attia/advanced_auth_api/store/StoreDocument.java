@@ -72,6 +72,8 @@ public class StoreDocument {
 		private String logoDataUrl;
 		private String logoMode;
 		private String businessType;
+		/** The owner's own name for what they sell; businessType is then the closest built-in type. */
+		private String businessTypeLabel;
 		private String language;
 		private String currency;
 		private String country;
@@ -98,6 +100,15 @@ public class StoreDocument {
 		/** H-03: the simulated purchase record. */
 		private String purchaseRef;
 		private Instant purchasedAt;
+		/** True only after a real DNS check and a real certificate; the simulation never sets it. */
+		private Boolean live;
+		/** Outcome of the last check in words, and when it ran. */
+		private String detail;
+		private Instant checkedAt;
+
+		public boolean isServedLive() {
+			return Boolean.TRUE.equals(live);
+		}
 
 		public Domain(String name, String mode, String registrar, String dnsStatus, String sslStatus,
 				Instant verifiedAt, Instant sslIssuedAt, String dnsToken) {

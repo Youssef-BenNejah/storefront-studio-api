@@ -357,6 +357,11 @@ class OrdersApiIT extends IntegrationTestBase {
 		createCoupon(shop, "TENOFF", "percentage", 10, 0, 5);
 		String email = unique("sara") + "@example.com";
 
+		// there is no online payment yet
+		place(shop, order(email, "Card", "standard", p, 1), UUID.randomUUID().toString())
+				.andExpect(status().isUnprocessableEntity())
+				.andExpect(jsonPath("$.code").value("PAYMENT_METHOD_DISABLED"));
+
 		ObjectNode first = order(email, "Cash on delivery", "standard", p, 4);
 		first.put("couponCode", "TENOFF").put("marketingOptIn", true);
 		first.withArray("lines").get(0).withObject("selections").put("size", "M");
@@ -367,10 +372,10 @@ class OrdersApiIT extends IntegrationTestBase {
 		assertThat(placed.at("/payment/status").asText()).isEqualTo("pending");
 		assertThat(stockOf(shop, p)).isEqualTo(6);
 
-		// the second order is #1050 and, being paid by card, is paid at once
-		JsonNode second = placeOk(shop, order(email.toUpperCase(), "Card", "pickup", other, 1));
+		// the second order is #1050 and, being cash too, is still to be paid
+		JsonNode second = placeOk(shop, order(email.toUpperCase(), "Cash on delivery", "pickup", other, 1));
 		assertThat(second.at("/number").asText()).isEqualTo("#1050");
-		assertThat(second.at("/payment/status").asText()).isEqualTo("paid");
+		assertThat(second.at("/payment/status").asText()).isEqualTo("pending");
 		assertThat(second.at("/total").decimalValue()).isEqualByComparingTo("5.50");
 
 		// customer upserted by e-mail (one row), aggregates updated, coupon used
@@ -409,7 +414,7 @@ class OrdersApiIT extends IntegrationTestBase {
 		assertThat(json(send(get(shop.admin() + "/orders").param("minTotal", "50"), shop.owner(), null).andReturn())
 				.at("/data/total").asInt()).isEqualTo(1);
 		assertThat(json(send(get(shop.admin() + "/orders").param("paymentStatus", "paid"), shop.owner(), null)
-				.andReturn()).at("/data/total").asInt()).isEqualTo(1);
+				.andReturn()).at("/data/total").asInt()).isZero();
 		JsonNode stats = json(send(get(shop.admin() + "/orders/stats"), shop.owner(), null).andReturn()).at("/data");
 		assertThat(stats.at("/unreadNew").asInt()).isEqualTo(2);
 		String firstId = placed.at("/orderId").asText();
@@ -444,7 +449,7 @@ class OrdersApiIT extends IntegrationTestBase {
 		assertThat(guest.at("/trackingNumber").asText()).isEqualTo("TRK123");
 		assertThat(guest.toString()).doesNotContain("Gift wrap");
 
-		// cancel the card order: stock returns once, customer totals and the second cancel is refused
+		// cancel the second order: stock returns once, customer totals and the second cancel is refused
 		String secondId = second.at("/orderId").asText();
 		assertThat(stockOf(shop, other)).isEqualTo(2);
 		moveTo(shop, secondId, "cancelled", 200);
@@ -452,11 +457,11 @@ class OrdersApiIT extends IntegrationTestBase {
 		moveTo(shop, secondId, "cancelled", 422);
 		assertThat(stockOf(shop, other)).isEqualTo(3);
 
-		// L-07 refund (only a paid order), L-10 CSV, L-11 PDF
-		send(post(shop.admin() + "/orders/" + secondId + "/refund"), shop.owner(),
+		// L-07 refund (only a paid order: the delivered one), L-10 CSV, L-11 PDF
+		send(post(shop.admin() + "/orders/" + firstId + "/refund"), shop.owner(),
 				mapper.createObjectNode().put("reason", "Customer asked").put("restock", false))
 				.andExpect(status().isOk()).andExpect(jsonPath("$.data.paymentStatus").value("refunded"));
-		send(post(shop.admin() + "/orders/" + secondId + "/refund"), shop.owner(),
+		send(post(shop.admin() + "/orders/" + firstId + "/refund"), shop.owner(),
 				mapper.createObjectNode().put("reason", "twice")).andExpect(status().isUnprocessableEntity());
 		send(post(shop.admin() + "/orders/" + firstId + "/refund"), shop.owner(),
 				mapper.createObjectNode().put("reason", "x").put("amount", 9999)).andExpect(status().isBadRequest());

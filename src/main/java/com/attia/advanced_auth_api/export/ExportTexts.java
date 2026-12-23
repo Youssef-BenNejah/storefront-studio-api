@@ -15,7 +15,7 @@ public final class ExportTexts {
 		String domain = store.getDomain().getName();
 		String registrar = store.getDomain().getRegistrar() == null ? "your DNS provider"
 				: store.getDomain().getRegistrar();
-		String table = DomainRecords.forDomain(store.getDomain()).stream()
+		String table = DomainRecords.forDomain(store.getDomain(), "IP address of your host").stream()
 				.map(r -> "| " + r.type() + " | " + r.host() + " | " + r.value() + " |")
 				.collect(Collectors.joining("\n"));
 		return "# DNS setup for " + domain + "\n\nAdd these records at your registrar (" + registrar + "):\n\n"

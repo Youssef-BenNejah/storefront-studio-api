@@ -35,8 +35,16 @@ app:
   # comma-separated; a verified account with one of these addresses is a platform administrator (V-01 .. V-12)
   admin-emails: ${ADMIN_EMAILS:}
 
+domains:
+  # the public IPv4 address client domains point at; empty = simulated DNS and certificates in dev/demo
+  server-ip: ${SERVER_IP:}
+  # where the backend reaches Caddy to order and read certificates (the container name in deploy/); default: the IP
+  edge-host: ${EDGE_HOST:}
+
 server:
   port: ${APP_PORT}
+  # behind Caddy the API must see https and the visitor's address, or same-origin calls look like cross-origin ones
+  forward-headers-strategy: native
   tomcat:
     # the storefront filters use option[Size]=M and selections[size]=M, which browsers send unencoded
     relaxed-query-chars: "[,]"

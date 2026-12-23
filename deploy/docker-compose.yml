@@ -1,0 +1,64 @@
+# Production stack: Caddy (HTTPS), the web app, the API and Redis. MongoDB stays on Atlas. See README.md.
+name: storefront
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      STUDIO_HOST: ${STUDIO_HOST:?set STUDIO_HOST in deploy/.env}
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL in deploy/.env}
+      APP_PORT: 8090
+      CADDY_GLOBAL: ${CADDY_GLOBAL:-}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # the certificates: losing this volume means ordering them all again
+      - caddy_data:/data
+    depends_on:
+      - app
+      - web
+
+  web:
+    build:
+      context: ${FRONTEND_DIR:-../../screenshot-perfect}
+      args:
+        STUDIO_HOST: ${STUDIO_HOST}
+    restart: unless-stopped
+
+  app:
+    build: ..
+    restart: unless-stopped
+    # secrets: database, JWT keys, Redis password...
+    env_file: ../.env
+    environment:
+      APP_ENV: ${APP_ENV:-prod}
+      APP_PORT: 8090
+      SERVER_IP: ${SERVER_IP:?set SERVER_IP in deploy/.env}
+      EDGE_HOST: caddy
+      FRONTEND_BASE_URL: https://${STUDIO_HOST}
+      ALLOWED_ORIGINS: https://${STUDIO_HOST}
+      MEDIA_BASE_URL: https://${STUDIO_HOST}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      DEMO_MODE: ${DEMO_MODE:-false}
+    volumes:
+      - media:/app/data
+    depends_on:
+      - redis
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    env_file: ../.env
+    command: ["sh", "-c", "exec redis-server --requirepass \"$$REDIS_PASSWORD\""]
+    volumes:
+      - redis:/data
+
+volumes:
+  caddy_data:
+  media:
+  redis:

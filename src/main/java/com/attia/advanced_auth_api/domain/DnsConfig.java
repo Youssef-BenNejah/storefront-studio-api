@@ -4,16 +4,17 @@ import com.attia.advanced_auth_api.config.AppProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+/** Real DNS and certificates once SERVER_IP is set; until then dev and DEMO_MODE use the simulation. */
 @Configuration
 public class DnsConfig {
-	/** Demo features on (dev or DEMO_MODE): the simulated verifier; otherwise the real resolver lookup. */
 	@Bean
-	public DnsVerifier dnsVerifier(AppProperties app) {
-		return app.isDemoFeatures() ? new DemoDnsVerifier() : new JndiDnsVerifier();
+	public DnsVerifier dnsVerifier(AppProperties app, DomainProperties domains) {
+		return !domains.isReal() && app.isDemoFeatures() ? new DemoDnsVerifier()
+				: new JndiDnsVerifier(domains.getServerIp());
 	}
 
 	@Bean
-	public CertificateIssuer certificateIssuer() {
-		return new SimulatedCertificateIssuer();
+	public CertificateIssuer certificateIssuer(DomainProperties domains, EdgeProbe probe) {
+		return domains.isReal() ? new EdgeCertificateIssuer(probe) : new SimulatedCertificateIssuer();
 	}
 }

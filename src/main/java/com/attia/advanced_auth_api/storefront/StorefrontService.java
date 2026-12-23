@@ -11,6 +11,7 @@ import com.attia.advanced_auth_api.exception.ErrorCode;
 import com.attia.advanced_auth_api.media.MediaAssetDocument;
 import com.attia.advanced_auth_api.media.MediaAssetRepository;
 import com.attia.advanced_auth_api.media.MediaService;
+import com.attia.advanced_auth_api.reference.ReferenceData;
 import com.attia.advanced_auth_api.storefront.StorefrontDtos.AvailabilityView;
 import com.attia.advanced_auth_api.storefront.StorefrontDtos.Breadcrumb;
 import com.attia.advanced_auth_api.storefront.StorefrontDtos.CatalogQuery;
@@ -141,8 +142,8 @@ public class StorefrontService {
 						i.getSocials(), i.getEmail(), i.getPhone()),
 				design(store),
 				new PublicSettings(s.getTaxRate(), s.getShippingFlatRate(), s.getFreeShippingOver(),
-						s.isPickupEnabled(), s.getPaymentMethods(), s.getCheckoutStyle(), s.getFooterText(),
-						s.getPages()),
+						s.isPickupEnabled(), ReferenceData.acceptedPayments(s.getPaymentMethods()),
+						s.getCheckoutStyle(), s.getFooterText(), s.getPages()),
 				new DomainView(store.getDomain() == null ? null : store.getDomain().getName()),
 				new Nav(nav), store.getPublishedDesignVersion() + "-" + version);
 	}

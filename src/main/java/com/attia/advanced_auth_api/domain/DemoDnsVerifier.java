@@ -4,6 +4,6 @@ package com.attia.advanced_auth_api.domain;
 public class DemoDnsVerifier implements DnsVerifier {
 	@Override
 	public Result check(String domain, String dnsToken) {
-		return new Result(Status.VERIFIED, "A " + domain + " -> " + DomainRecords.APEX_IP + " (demo)");
+		return new Result(Status.VERIFIED, "Simulated check for " + domain + " (demo)");
 	}
 }

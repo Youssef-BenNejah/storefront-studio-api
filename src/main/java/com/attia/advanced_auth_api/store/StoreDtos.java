@@ -20,6 +20,8 @@ public final class StoreDtos {
 		private String logoDataUrl;
 		private String logoMode;
 		private String businessType;
+		/** The owner's own name for what they sell; businessType is then the closest built-in type. */
+		private String businessTypeLabel;
 		private String language;
 		private String currency;
 		private String country;

@@ -675,6 +675,11 @@ public class StoreService {
 		identity.setLogoDataUrl(in.getLogoDataUrl());
 		identity.setLogoMode(in.getLogoMode());
 		identity.setBusinessType(in.getBusinessType());
+		String customType = in.getBusinessTypeLabel() == null ? "" : in.getBusinessTypeLabel().trim();
+		identity.setBusinessTypeLabel(customType.isEmpty() ? null : customType);
+		if (customType.length() > 40) {
+			errors.add(new FieldIssue("identity.businessTypeLabel", "must be at most 40 characters"));
+		}
 		identity.setLanguage(in.getLanguage());
 		identity.setCurrency(in.getCurrency());
 		identity.setCountry(in.getCountry());
@@ -809,11 +814,10 @@ public class StoreService {
 		if (s.getFreeShippingOver() < 0) {
 			errors.add(new FieldIssue("settings.freeShippingOver", "must be 0 or more"));
 		}
-		Set<String> allowedMethods = new HashSet<>();
-		reference.document("payment-methods").forEach(n -> allowedMethods.add(n.get("id").asText()));
-		if (s.getPaymentMethods().isEmpty() || !allowedMethods.containsAll(s.getPaymentMethods())) {
-			errors.add(new FieldIssue("settings.paymentMethods",
-					"needs at least one method from the reference list"));
+		if (s.getPaymentMethods().isEmpty()
+				|| !ReferenceData.ENABLED_PAYMENT_METHODS.containsAll(s.getPaymentMethods())) {
+			errors.add(new FieldIssue("settings.paymentMethods", "must be one or more of "
+					+ ReferenceData.ENABLED_PAYMENT_METHODS));
 		}
 		if (s.getPages().size() > 20 || s.getPages().stream().anyMatch(p -> p == null || p.length() > 40)) {
 			errors.add(new FieldIssue("settings.pages", "must be at most 20 names of 40 characters"));
@@ -890,7 +894,7 @@ public class StoreService {
 		s.setShippingFlatRate(12);
 		s.setFreeShippingOver(150);
 		s.setPickupEnabled(true);
-		s.setPaymentMethods(new ArrayList<>(List.of("Cash on delivery", "Card")));
+		s.setPaymentMethods(new ArrayList<>(List.of(ReferenceData.CASH_ON_DELIVERY)));
 		s.setPages(new ArrayList<>(List.of("About", "Contact", "Shipping", "Returns", "Privacy", "Terms", "FAQ")));
 		s.setFooterText("Considered goods, delivered with care.");
 		s.setSocials(new HashMap<>());

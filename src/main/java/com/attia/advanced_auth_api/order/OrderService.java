@@ -5,10 +5,10 @@ import com.attia.advanced_auth_api.catalog.DiscountRepository;
 import com.attia.advanced_auth_api.catalog.ProductDocument;
 import com.attia.advanced_auth_api.catalog.ProductRepository;
 import com.attia.advanced_auth_api.catalog.StockMovementDocument;
-import com.attia.advanced_auth_api.config.AppProperties;
 import com.attia.advanced_auth_api.customer.CustomerDocument;
 import com.attia.advanced_auth_api.customer.CustomerRepository;
 import com.attia.advanced_auth_api.document.AuditAction;
+import com.attia.advanced_auth_api.domain.StoreLinks;
 import com.attia.advanced_auth_api.exception.ApiException;
 import com.attia.advanced_auth_api.exception.ErrorCode;
 import com.attia.advanced_auth_api.exception.Issues;
@@ -34,6 +34,7 @@ import com.attia.advanced_auth_api.order.OrderDtos.PublicOrderView;
 import com.attia.advanced_auth_api.order.OrderDtos.RefundRequest;
 import com.attia.advanced_auth_api.order.OrderDtos.StatusRequest;
 import com.attia.advanced_auth_api.order.OrderDtos.TimelineView;
+import com.attia.advanced_auth_api.reference.ReferenceData;
 import com.attia.advanced_auth_api.service.AuditService;
 import com.attia.advanced_auth_api.service.MailService;
 import com.attia.advanced_auth_api.store.IdempotencyRecord;
@@ -117,7 +118,7 @@ public class OrderService {
 	private final MailService mail;
 	private final AuditService audit;
 	private final MediaService media;
-	private final AppProperties app;
+	private final StoreLinks links;
 	private final ObjectMapper mapper;
 	private final com.attia.advanced_auth_api.util.AppSecrets secrets;
 
@@ -137,7 +138,7 @@ public class OrderService {
 
 	public OrderService(OrderRepository orders, ProductRepository products, DiscountRepository discounts,
 			CustomerRepository customers, IdempotencyRepository idempotency, PricingService pricing,
-			MongoTemplate mongo, MailService mail, AuditService audit, MediaService media, AppProperties app,
+			MongoTemplate mongo, MailService mail, AuditService audit, MediaService media, StoreLinks links,
 			ObjectMapper mapper, NotificationService notifications,
 			com.attia.advanced_auth_api.util.AppSecrets secrets) {
 		this.secrets = secrets;
@@ -152,7 +153,7 @@ public class OrderService {
 		this.mail = mail;
 		this.audit = audit;
 		this.media = media;
-		this.app = app;
+		this.links = links;
 		this.mapper = mapper;
 	}
 
@@ -308,7 +309,7 @@ public class OrderService {
 					"Pickup is not offered by this store");
 		}
 		String payment = trim(r.getPayment());
-		if (settings.getPaymentMethods() == null || !settings.getPaymentMethods().contains(payment)) {
+		if (!ReferenceData.acceptedPayments(settings.getPaymentMethods()).contains(payment)) {
 			throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, ErrorCode.PAYMENT_METHOD_DISABLED,
 					"This payment method is not accepted by the store");
 		}
@@ -999,8 +1000,8 @@ public class OrderService {
 	}
 
 	public String trackingUrl(StoreDocument store, OrderDocument order) {
-		return app.getFrontendBaseUrl() + "/site/" + store.getId() + "/order/" + order.getNumber().substring(1)
-				+ "?token=" + lookupToken(store.getId(), order);
+		return links.page(store, "order/" + order.getNumber().substring(1) + "?token="
+				+ lookupToken(store.getId(), order));
 	}
 
 	private static final String LINK_LABEL = "order-link";

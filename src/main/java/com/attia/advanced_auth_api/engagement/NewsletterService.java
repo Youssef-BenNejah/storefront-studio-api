@@ -1,7 +1,7 @@
 package com.attia.advanced_auth_api.engagement;
 
 import com.attia.advanced_auth_api.catalog.ProductCsv;
-import com.attia.advanced_auth_api.config.AppProperties;
+import com.attia.advanced_auth_api.domain.StoreLinks;
 import com.attia.advanced_auth_api.exception.ApiException;
 import com.attia.advanced_auth_api.exception.ErrorCode;
 import com.attia.advanced_auth_api.exception.Issues;
@@ -49,15 +49,15 @@ public class NewsletterService {
 	private final MongoTemplate mongo;
 	private final AppSecrets secrets;
 	private final MailService mail;
-	private final AppProperties app;
+	private final StoreLinks links;
 	private final WebhookService webhooks;
 
-	public NewsletterService(MongoTemplate mongo, AppSecrets secrets, MailService mail, AppProperties app,
+	public NewsletterService(MongoTemplate mongo, AppSecrets secrets, MailService mail, StoreLinks links,
 			WebhookService webhooks) {
 		this.mongo = mongo;
 		this.secrets = secrets;
 		this.mail = mail;
-		this.app = app;
+		this.links = links;
 		this.webhooks = webhooks;
 	}
 
@@ -132,8 +132,7 @@ public class NewsletterService {
 		String payload = String.join("|", purpose, store.getId(), email, String.valueOf(Instant.now().plus(ttl)
 				.getEpochSecond()));
 		String path = "confirm".equals(purpose) ? "confirm" : "unsubscribe";
-		return app.getFrontendBaseUrl() + "/site/" + store.getId() + "/newsletter/" + path + "?token="
-				+ secrets.sign(LABEL, payload);
+		return links.page(store, "newsletter/" + path + "?token=" + secrets.sign(LABEL, payload));
 	}
 
 	private String open(StoreDocument store, String token, String purpose) {

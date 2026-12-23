@@ -2,31 +2,37 @@
  {
   "id": "Card",
   "label": "Card",
-  "online": true
+  "online": true,
+  "enabled": false
  },
  {
   "id": "Cash on delivery",
   "label": "Cash on delivery",
-  "online": false
+  "online": false,
+  "enabled": true
  },
  {
   "id": "PayPal",
   "label": "PayPal",
-  "online": true
+  "online": true,
+  "enabled": false
  },
  {
   "id": "Bank transfer",
   "label": "Bank transfer",
-  "online": false
+  "online": false,
+  "enabled": false
  },
  {
   "id": "Apple Pay",
   "label": "Apple Pay",
-  "online": true
+  "online": true,
+  "enabled": false
  },
  {
   "id": "D17",
   "label": "D17",
-  "online": true
+  "online": true,
+  "enabled": false
  }
 ]

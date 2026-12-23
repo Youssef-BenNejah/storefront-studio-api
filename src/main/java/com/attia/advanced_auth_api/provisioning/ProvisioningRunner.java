@@ -8,6 +8,7 @@ import com.attia.advanced_auth_api.document.Role;
 import com.attia.advanced_auth_api.document.UserDocument;
 import com.attia.advanced_auth_api.domain.CertificateIssuer;
 import com.attia.advanced_auth_api.domain.DnsVerifier;
+import com.attia.advanced_auth_api.domain.DomainProperties;
 import com.attia.advanced_auth_api.domain.DomainRecords;
 import com.attia.advanced_auth_api.domain.DomainService;
 import com.attia.advanced_auth_api.domain.DomainDtos.Health;
@@ -85,12 +86,13 @@ public class ProvisioningRunner implements JobRunner {
 	private final MongoTemplate mongo;
 	private final NotificationHub hub;
 	private final StepFaultInjector faults;
+	private final DomainProperties domainProps;
 
 	public ProvisioningRunner(JobService jobs, ProvisioningProperties props, AppProperties app, StoreRepository stores,
 			StoreUpdater updater, StoreDesignRepository designs, StoreMemberRepository members, UserRepository users,
 			PasswordEncoder passwordEncoder, AppSecrets secrets, DomainValidator domainValidator, DnsVerifier verifier,
 			CertificateIssuer issuer, DomainService domains, MongoTemplate mongo, NotificationHub hub,
-			StepFaultInjector faults) {
+			StepFaultInjector faults, DomainProperties domainProps) {
 		this.jobs = jobs;
 		this.props = props;
 		this.app = app;
@@ -108,6 +110,7 @@ public class ProvisioningRunner implements JobRunner {
 		this.mongo = mongo;
 		this.hub = hub;
 		this.faults = faults;
+		this.domainProps = domainProps;
 	}
 
 	@Override
@@ -390,15 +393,11 @@ public class ProvisioningRunner implements JobRunner {
 			return;
 		}
 		String name = domain.getName();
-		c.sub("Adding A record @ \u2192 " + DomainRecords.APEX_IP + " \u2713");
-		c.log("dns.record add A " + name + " \u2192 " + DomainRecords.APEX_IP);
-		c.pause();
-		c.sub("Adding CNAME www \u2192 " + DomainRecords.WWW_TARGET + " \u2713");
-		c.log("dns.record add CNAME www." + name + " \u2192 " + DomainRecords.WWW_TARGET);
-		c.pause();
-		c.sub("Adding TXT " + DomainRecords.TXT_HOST + " \u2713");
-		c.log("dns.record add TXT " + DomainRecords.TXT_HOST + "." + name);
-		c.pause();
+		for (DomainRecords.Record record : DomainRecords.forDomain(domain, domainProps.recordValue())) {
+			c.sub("Needs " + record.type() + " record " + record.host() + " \u2192 " + record.value());
+			c.log("dns.record expect " + record.type() + " " + record.host() + " \u2192 " + record.value());
+			c.pause();
+		}
 		updater.apply(storeId, new Update().set("domain.dnsStatus", "propagating"));
 		if (c.job().flag("simulateDnsDelay") && app.isDemoFeatures()) {
 			c.sub("Waiting for DNS propagation\u2026 (checking 1/" + props.getDnsAttempts() + ")");
@@ -420,7 +419,14 @@ public class ProvisioningRunner implements JobRunner {
 			}
 			c.pause();
 		}
-		if (result == null || result.status() != DnsVerifier.Status.VERIFIED) {
+		boolean verified = result != null && result.status() == DnsVerifier.Status.VERIFIED;
+		if (!verified && domainProps.isReal()) {
+			// the owner may take hours to edit their DNS: open the store now, DomainConnector finishes the domain
+			c.sub("Domain not connected yet: the store opens on its preview link and we keep checking");
+			c.warn("dns.later " + name + " " + (result == null ? "" : result.detail()));
+			return;
+		}
+		if (!verified) {
 			result = waitForDns(c, name, domain.getDnsToken(), result);
 		}
 		updater.apply(storeId, new Update().set("domain.dnsStatus", "verified").set("domain.verifiedAt",
@@ -511,17 +517,27 @@ public class ProvisioningRunner implements JobRunner {
 			c.log("tls.skip " + store.getDomain().getName() + " (instant mode)");
 			return;
 		}
+		if (domainProps.isReal() && !"verified".equals(store.getDomain().getDnsStatus())) {
+			c.log("tls.later " + store.getDomain().getName() + " (waits for the DNS records)");
+			return;
+		}
 		if (!"verified".equals(store.getDomain().getDnsStatus())) {
 			throw new StepFailure("DNS_NOT_VERIFIED", "The certificate needs verified DNS first");
 		}
 		String name = store.getDomain().getName();
 		c.log("tls.order " + name + " www." + name);
 		c.pause();
-		CertificateIssuer.Certificate certificate = issuer.issue(name);
+		CertificateIssuer.Certificate certificate;
+		try {
+			certificate = issuer.issue(name);
+		} catch (CertificateIssuer.CertificateException ex) {
+			c.warn("tls.later " + ex.getMessage() + ", we keep trying");
+			return;
+		}
 		c.log("tls.issue CN=" + name + " issuer=" + certificate.issuer() + " ok");
 		c.pause();
 		updater.apply(storeId, new Update().set("domain.sslStatus", "issued").set("domain.sslIssuedAt",
-				certificate.issuedAt()));
+				certificate.issuedAt()).set("domain.live", domainProps.isReal()));
 		c.log("tls.install serial=" + certificate.serial() + " expires=90d");
 		c.pause();
 	}

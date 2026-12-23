@@ -1,10 +1,10 @@
 package com.attia.advanced_auth_api.export;
 
-import com.attia.advanced_auth_api.config.AppProperties;
 import com.attia.advanced_auth_api.config.RateLimitRule;
 import com.attia.advanced_auth_api.document.AuditAction;
 import com.attia.advanced_auth_api.document.UserDocument;
 import com.attia.advanced_auth_api.domain.DomainService;
+import com.attia.advanced_auth_api.domain.StoreLinks;
 import com.attia.advanced_auth_api.exception.ApiException;
 import com.attia.advanced_auth_api.exception.ErrorCode;
 import com.attia.advanced_auth_api.export.ExportDtos.CredentialsInfo;
@@ -54,13 +54,13 @@ public class SuccessService {
 	private final MailService mail;
 	private final RateLimitService rateLimit;
 	private final AuditService audit;
-	private final AppProperties app;
+	private final StoreLinks links;
 	private final MediaProperties media;
 	private final MongoTemplate mongo;
 
 	public SuccessService(StoreAccessService access, StoreRepository stores, StoreUpdater updater,
 			DomainService domains, QrService qr, AppSecrets secrets, UserRepository users, MailService mail,
-			RateLimitService rateLimit, AuditService audit, AppProperties app, MediaProperties media,
+			RateLimitService rateLimit, AuditService audit, StoreLinks links, MediaProperties media,
 			MongoTemplate mongo) {
 		this.access = access;
 		this.stores = stores;
@@ -72,7 +72,7 @@ public class SuccessService {
 		this.mail = mail;
 		this.rateLimit = rateLimit;
 		this.audit = audit;
-		this.app = app;
+		this.links = links;
 		this.media = media;
 		this.mongo = mongo;
 	}
@@ -194,7 +194,7 @@ public class SuccessService {
 
 	public ShareLink shareLink(String storeId, String userId) {
 		StoreDocument store = access.require(storeId, userId, StoreRole.MANAGER).store();
-		return new ShareLink(storeUrl(store), app.getFrontendBaseUrl() + "/site/" + store.getId(),
+		return new ShareLink(storeUrl(store), links.page(store, ""),
 				store.getIdentity().getName(), store.getIdentity().getSlogan(), pngUrl(store));
 	}
 }

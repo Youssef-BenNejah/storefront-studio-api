@@ -113,10 +113,10 @@ public class DemoSeedRunner implements ApplicationRunner {
 		identity.setLogoMode("generated-monogram");
 		identity.setBusinessType(demo.type());
 		identity.setLanguage("en");
-		identity.setCurrency("food-grocery".equals(demo.type()) ? "EUR" : "USD");
-		identity.setCountry("France");
+		identity.setCurrency("TND");
+		identity.setCountry("Tunisia");
 		identity.setEmail("hello@" + demo.domain());
-		identity.setPhone("+33 1 84 80 20 20");
+		identity.setPhone("+216 71 000 000");
 		Map<String, String> socials = new HashMap<>();
 		String handle = demo.domain().substring(0, demo.domain().indexOf('.'));
 		socials.put("instagram", "@" + handle);

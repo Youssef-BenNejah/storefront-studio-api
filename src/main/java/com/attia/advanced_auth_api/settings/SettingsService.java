@@ -33,14 +33,12 @@ public class SettingsService {
 	private static final int MAX_PAGE_CHARS = 20_000;
 
 	private final MongoTemplate mongo;
-	private final ReferenceData reference;
 	private final HtmlSanitizer sanitizer;
 	private final AuditService audit;
 
-	public SettingsService(MongoTemplate mongo, ReferenceData reference, HtmlSanitizer sanitizer,
+	public SettingsService(MongoTemplate mongo, HtmlSanitizer sanitizer,
 			AuditService audit) {
 		this.mongo = mongo;
-		this.reference = reference;
 		this.sanitizer = sanitizer;
 		this.audit = audit;
 	}
@@ -160,10 +158,10 @@ public class SettingsService {
 			update.set("settings.checkoutStyle", in.getCheckoutStyle());
 		}
 		if (in.getPaymentMethods() != null) {
-			Set<String> allowed = new HashSet<>();
-			reference.document("payment-methods").forEach(n -> allowed.add(n.get("id").asText()));
-			if (in.getPaymentMethods().isEmpty() || !allowed.containsAll(in.getPaymentMethods())) {
-				errors.add(new FieldIssue("paymentMethods", "needs at least one method from the reference list"));
+			if (in.getPaymentMethods().isEmpty()
+					|| !ReferenceData.ENABLED_PAYMENT_METHODS.containsAll(in.getPaymentMethods())) {
+				errors.add(new FieldIssue("paymentMethods", "must be one or more of "
+						+ ReferenceData.ENABLED_PAYMENT_METHODS));
 			}
 			update.set("settings.paymentMethods", new ArrayList<>(new java.util.LinkedHashSet<>(
 					in.getPaymentMethods())));

@@ -25,10 +25,7 @@ import com.attia.advanced_auth_api.store.StoreDocument;
 import com.attia.advanced_auth_api.store.StoreRepository;
 import com.attia.advanced_auth_api.store.StoreRole;
 import com.attia.advanced_auth_api.store.StoreUpdater;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
+import java.io.IOException;
 import java.security.SecureRandom;
 import java.time.Duration;
 import java.time.Instant;
@@ -64,10 +61,13 @@ public class DomainService {
 	private final AuditService audit;
 	private final AppProperties app;
 	private final MongoTemplate mongo;
+	private final DomainProperties properties;
+	private final EdgeProbe probe;
 
 	public DomainService(StoreAccessService access, StoreRepository stores, StoreUpdater updater,
 			DomainValidator validator, DnsVerifier verifier, JobService jobs, JobDispatcher dispatcher,
-			AuditService audit, AppProperties app, MongoTemplate mongo) {
+			AuditService audit, AppProperties app, MongoTemplate mongo, DomainProperties properties,
+			EdgeProbe probe) {
 		this.access = access;
 		this.stores = stores;
 		this.updater = updater;
@@ -78,6 +78,8 @@ public class DomainService {
 		this.audit = audit;
 		this.app = app;
 		this.mongo = mongo;
+		this.properties = properties;
+		this.probe = probe;
 	}
 
 	public static String newToken() {
@@ -161,13 +163,13 @@ public class DomainService {
 	public DomainStatus view(StoreDocument store) {
 		StoreDocument.Domain d = store.getDomain();
 		return new DomainStatus(d.getName(), d.getMode(), d.getRegistrar(), d.getDnsStatus(), d.getSslStatus(),
-				DomainRecords.forDomain(d), d.getVerifiedAt(), d.getSslIssuedAt(), redirects(d),
-				d.getPurchaseRef() != null, null);
+				DomainRecords.forDomain(d, properties.recordValue()), d.getVerifiedAt(), d.getSslIssuedAt(),
+				redirects(d), d.getPurchaseRef() != null, d.isServedLive(), d.getDetail(), d.getCheckedAt(), null);
 	}
 
 	public List<DomainRecords.Record> records(String storeId, String userId) {
 		return DomainRecords.forDomain(withToken(access.require(storeId, userId, StoreRole.MANAGER).store())
-				.getDomain());
+				.getDomain(), properties.recordValue());
 	}
 
 	/** Stores created before phase 5 (and the demo seed) have no ownership token yet: make one on first use. */
@@ -220,7 +222,8 @@ public class DomainService {
 				.set("domain.registrar", request.getRegistrar()).set("domainKey", name)
 				.set("domain.dnsStatus", "pending").set("domain.sslStatus", "pending")
 				.set("domain.dnsToken", newToken()).unset("domain.verifiedAt").unset("domain.sslIssuedAt")
-				.unset("domain.purchaseRef").unset("domain.purchasedAt");
+				.unset("domain.purchaseRef").unset("domain.purchasedAt").unset("domain.live").unset("domain.detail")
+				.unset("domain.checkedAt");
 		try {
 			updater.apply(storeId, update);
 		} catch (DuplicateKeyException ex) {
@@ -256,7 +259,9 @@ public class DomainService {
 			throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, ErrorCode.DNS_NOT_VERIFIED,
 					"The domain's DNS must be verified before a certificate can be issued");
 		}
-		if ("issued".equals(store.getDomain().getSslStatus())) {
+		boolean issued = "issued".equals(store.getDomain().getSslStatus());
+		// a certificate from the simulation does not count once real ones are available
+		if (issued && (!properties.isReal() || store.getDomain().isServedLive())) {
 			throw new ApiException(HttpStatus.CONFLICT, ErrorCode.CONFLICT, "A certificate was already issued");
 		}
 		JobDocument active = activeJob(storeId, JobDocument.SSL);
@@ -288,7 +293,8 @@ public class DomainService {
 		updater.apply(storeId, new Update().set("domain.name", platformName).set("domainKey", platformName)
 				.set("domain.mode", "platform-subdomain").unset("domain.registrar").set("domain.dnsStatus", "verified")
 				.set("domain.sslStatus", "issued").set("domain.verifiedAt", now).set("domain.sslIssuedAt", now)
-				.unset("domain.purchaseRef").unset("domain.purchasedAt"));
+				.unset("domain.purchaseRef").unset("domain.purchasedAt").unset("domain.live").unset("domain.detail")
+				.unset("domain.checkedAt"));
 		audit.logStore(userId, storeId, storeId, AuditAction.DOMAIN_CHANGED, ip, userAgent);
 		return view(stores.findById(storeId).orElseThrow());
 	}
@@ -325,28 +331,27 @@ public class DomainService {
 			case PROPAGATING -> "propagating";
 			default -> "pending";
 		};
+		if (properties.isReal()) {
+			return edgeHealth(d.getName(), dnsState, dns.detail());
+		}
 		boolean tlsValid = "issued".equals(d.getSslStatus());
 		Instant expires = tlsValid && d.getSslIssuedAt() != null ? d.getSslIssuedAt().plus(Duration.ofDays(90)) : null;
 		Tls tls = new Tls(tlsValid, expires, tlsValid ? "Let's Encrypt R11 (simulated)" : null);
-		return new Health(dnsState, tls, probeHttp(d.getName(), tlsValid), dns.detail(), Instant.now());
+		return new Health(dnsState, tls, probeHttp(tlsValid), dns.detail(), Instant.now());
 	}
 
-	private Http probeHttp(String domain, boolean tlsValid) {
-		if (app.isDemoFeatures()) {
-			return new Http(tlsValid ? 200 : 0, tlsValid ? 38 : 0);
-		}
-		long started = System.nanoTime();
+	private Health edgeHealth(String domain, String dnsState, String detail) {
 		try {
-			HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build();
-			HttpResponse<Void> response = client.send(HttpRequest.newBuilder(URI.create("https://" + domain + "/"))
-					.method("HEAD", HttpRequest.BodyPublishers.noBody()).timeout(Duration.ofSeconds(4)).build(),
-					HttpResponse.BodyHandlers.discarding());
-			return new Http(response.statusCode(), (System.nanoTime() - started) / 1_000_000);
-		} catch (java.io.IOException ex) {
-			return new Http(0, (System.nanoTime() - started) / 1_000_000);
-		} catch (InterruptedException ex) {
-			Thread.currentThread().interrupt();
-			return new Http(0, 0);
+			EdgeProbe.Seen seen = probe.look(domain, 10_000);
+			return new Health(dnsState, new Tls(true, seen.expiresAt(), seen.issuer()),
+					new Http(seen.status(), seen.ms()), detail, Instant.now());
+		} catch (IOException ex) {
+			return new Health(dnsState, new Tls(false, null, null), new Http(0, 0), detail, Instant.now());
 		}
+	}
+
+	/** Without a server address there is nothing to call: only the demo reports a (simulated) answer. */
+	private Http probeHttp(boolean tlsValid) {
+		return app.isDemoFeatures() && tlsValid ? new Http(200, 38) : new Http(0, 0);
 	}
 }

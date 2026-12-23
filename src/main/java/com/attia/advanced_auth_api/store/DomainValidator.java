@@ -28,7 +28,9 @@ public class DomainValidator {
 	}
 
 	public static String normalize(String value) {
-		return value == null ? "" : value.trim().toLowerCase().replaceFirst("^https?://", "").replaceFirst("/$", "");
+		// "www.shop.com" is the shop.com store: both names are served, and stores are looked up without the www
+		return value == null ? "" : value.trim().toLowerCase().replaceFirst("^https?://", "").replaceFirst("/$", "")
+				.replaceFirst("^www\\.(?=[^.]+\\.)", "");
 	}
 
 	public Result validate(String value) {

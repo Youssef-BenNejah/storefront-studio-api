@@ -1,0 +1,37 @@
+# One front for the studio and for every client domain. Certificates are ordered, stored and renewed by Caddy.
+{
+	{$CADDY_GLOBAL}
+	email {$ACME_EMAIL}
+	on_demand_tls {
+		# only domains that belong to a store get a certificate
+		ask http://app:{$APP_PORT}/api/v1/public/domains/allowed
+	}
+}
+
+(app) {
+	encode zstd gzip
+	# asked by Caddy itself, nobody else needs it
+	@gate path /api/v1/public/domains/allowed
+	respond @gate 404
+	@api path /api/* /media/*
+	reverse_proxy @api app:{$APP_PORT}
+	reverse_proxy web:3000
+}
+
+http:// {
+	redir https://{host}{uri} 308
+}
+
+{$STUDIO_HOST} {
+	import app
+}
+
+# every other host: a client's domain
+https:// {
+	tls {
+		on_demand
+	}
+	@www header_regexp www Host ^www\.(.+)$
+	redir @www https://{re.www.1}{uri} 308
+	import app
+}
